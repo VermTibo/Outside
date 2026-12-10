@@ -34,11 +34,11 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
   }, [isHome, weatherBehindStatusBar]));
 
   const locationControls = <>
-      <View style={styles.locationRow}>
-        {page !== 'sunny' && <Pressable accessibilityRole="button" accessibilityLabel="Change forecast city" disabled={!restored} accessibilityState={{ expanded: showSearch, disabled: !restored }} onPress={() => setShowSearch(!showSearch)} style={styles.textButton}><Text style={[styles.link, isHome && styles.whiteText]}>{showSearch ? 'Close search' : 'Change city'}</Text></Pressable>}
-        {!isHome && <OutsideMasthead title={page === 'forecast' ? 'FORECAST' : page === 'plan' ? 'PLAN' : 'SUNNY'} />}
-        {page !== 'today' && page !== 'sunny' && <Text style={styles.pageCity}>{city.name}</Text>}
-      </View>
+      {!isHome && <OutsideMasthead title={page === 'forecast' ? 'FORECAST' : page === 'plan' ? 'PLAN' : 'SUNNY'} />}
+      {page !== 'sunny' && <View style={[styles.locationRow, !isHome && styles.pageLocationRow]}>
+        {!isHome && <Text style={styles.pageCity}>{city.name}</Text>}
+        <Pressable accessibilityRole="button" accessibilityLabel="Change forecast city" disabled={!restored} accessibilityState={{ expanded: showSearch, disabled: !restored }} onPress={() => setShowSearch(!showSearch)} style={styles.textButton}><Text style={[styles.link, isHome && styles.whiteText]}>{showSearch ? 'Close search' : 'Change city'}</Text></Pressable>
+      </View>}
       {page !== 'sunny' && automaticLocation && (deviceLocation.locating || deviceLocation.message || (showSearch && deviceLocation.city)) && <View accessibilityLiveRegion="polite" style={styles.locationStatus}>
         <Text style={styles.statusCopy}>{deviceLocation.locating ? 'Finding your location…' : deviceLocation.message || (deviceLocation.city ? 'Using your current location' : '')}</Text>
         {!!deviceLocation.message && <Pressable accessibilityRole="button" onPress={deviceLocation.retry} style={styles.textButton}><Text style={styles.link}>Retry location</Text></Pressable>}
@@ -203,7 +203,8 @@ const styles = StyleSheet.create({
   sunnyHint: { color: paper, fontSize: 16, lineHeight: 24, textAlign: 'center', alignSelf: 'center', maxWidth: 440 },
   pageHeading: { alignSelf: 'stretch', borderBottomWidth: 2, borderColor: blue, paddingBottom: 18, gap: 8 },
   pageTitle: { fontFamily: posterFont, fontSize: 44, fontWeight: '900', color: blue },
-  pageCity: { alignSelf: 'flex-start', fontSize: 18, lineHeight: 26, color: ink, flexShrink: 1, marginBottom: 12 },
+  pageLocationRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 16 },
+  pageCity: { flex: 1, minWidth: 0, fontSize: 18, lineHeight: 26, color: ink },
   planLink: { borderRadius: layout.radius, backgroundColor: softColors.gold, overflow: 'hidden', marginTop: 24, marginBottom: 8, padding: layout.panelPadding, gap: 12 },
   locationStatus: { borderRadius: 10, marginBottom: 20, gap: 4, paddingVertical: 10, paddingHorizontal: 12, borderLeftWidth: 3, borderColor: acid, backgroundColor: '#EEE3C8' },
   statusCopy: { color: ink, fontSize: 16, lineHeight: 22 },
