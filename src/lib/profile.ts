@@ -2,10 +2,10 @@ import { supabase } from '@/utils/supabase';
 
 export function profileErrorMessage(error: unknown) {
   const value = error as { code?: string; message?: string } | null;
-  if (['PGRST205', 'PGRST202', '42P01', '42883'].includes(value?.code ?? '')) return 'Profile saving isn’t set up yet. Run the profile SQL in Supabase, then retry.';
-  if (value?.code === '42501') return 'Your account cannot access this profile. Please log in again; if it continues, check the profile RLS policies.';
+  if (['PGRST205', 'PGRST202', '42P01', '42883'].includes(value?.code ?? '')) return 'Profile saving is temporarily unavailable. Please try again later.';
+  if (value?.code === '42501') return 'Your profile could not be saved. Please log in again and retry.';
   if (/fetch|network|abort|timeout/i.test(value?.message ?? '')) return 'Couldn’t reach your profile. Check your connection and try again.';
-  return value?.message || 'Your profile could not be saved. Please try again.';
+  return 'Your profile could not be saved. Please try again.';
 }
 export function cleanDisplayName(value: string) {
   const name = value.trim();

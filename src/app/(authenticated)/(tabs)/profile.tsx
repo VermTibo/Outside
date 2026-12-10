@@ -43,7 +43,7 @@ export default function ProfileScreen() {
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F4EBD3' }, page: { width: '100%', alignSelf: 'center', paddingHorizontal: layout.gutter, paddingTop: 8, paddingBottom: 32, gap: 24 },
+  safe: { flex: 1, backgroundColor: '#F4EBD3' }, page: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: layout.gutter, paddingTop: 8, paddingBottom: 32, gap: 24 },
   back: { alignSelf: 'flex-start', minHeight: 48, justifyContent: 'center' }, link: { fontSize: 16, lineHeight: 24, color: '#163DB5' },
   account: { gap: 12 }, title: { ...posterTitle, fontSize: 30, lineHeight: 38 }, label: { color: '#172B49', fontWeight: '600', fontSize: 16, lineHeight: 24 },
   email: { fontSize: 18, lineHeight: 28, color: '#163DB5', flexShrink: 1 }, detail: { paddingTop: 8, gap: 4 }, copy: { color: '#4B5668', fontSize: 16, lineHeight: 24 },

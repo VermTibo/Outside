@@ -9,7 +9,7 @@ import { layout, posterFont, posterTitle, softColors, surfaces } from '@/constan
 import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CharacterProgress } from '@/components/character-progress';
 import { FocusSun } from '@/components/focus-sun';
@@ -22,7 +22,8 @@ const ink = '#172B49', paper = '#F4EBD3', blue = '#163DB5', acid = '#F6C749';
 
 export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 'plan' | 'sunny' }) {
   const { displayTimezone, restored, heroWidth, setHeroWidth, showSources, setShowSources, automaticLocation, city, weather, loading, error, query, results, searching, searchMessage, showSearch, setShowSearch, selectedTime, setSelectedTime, clock, updateQuery, deviceLocation, useCurrentLocation, refresh, chooseCity, search, hours, best, selected, time, stale, level, nextForecast, today, completedActivities, daylightProgress, daylightCaption, amountChart, period, photoDay } = useWeather();
-  const homeSunnySize = Math.max(240, Math.min(340, heroWidth - 72));
+  const { height } = useWindowDimensions();
+  const homeSunnySize = Math.max(200, Math.min(290, heroWidth - 80, height * 0.33));
   const isHome = page === 'today';
   const insets = useSafeAreaInsets();
   const sceneHeight = useRef(Infinity);
@@ -35,7 +36,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
   const locationControls = <>
       <View style={styles.locationRow}>
         {page !== 'sunny' && <Pressable accessibilityRole="button" accessibilityLabel="Change forecast city" disabled={!restored} accessibilityState={{ expanded: showSearch, disabled: !restored }} onPress={() => setShowSearch(!showSearch)} style={styles.textButton}><Text style={[styles.link, isHome && styles.whiteText]}>{showSearch ? 'Close search' : 'Change city'}</Text></Pressable>}
-        {!isHome && <OutsideMasthead title={page === 'forecast' ? 'THE FORECAST' : page === 'plan' ? 'GO OUTSIDE' : 'MEET SUNNY'} />}
+        {!isHome && <OutsideMasthead title={page === 'forecast' ? 'FORECAST' : page === 'plan' ? 'PLAN' : 'SUNNY'} />}
         {page !== 'today' && page !== 'sunny' && <Text style={styles.pageCity}>{city.name}</Text>}
       </View>
       {page !== 'sunny' && automaticLocation && (deviceLocation.locating || deviceLocation.message || (showSearch && deviceLocation.city)) && <View accessibilityLiveRegion="polite" style={styles.locationStatus}>
@@ -62,10 +63,10 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
 
       {page === 'today' && <View onLayout={({ nativeEvent }) => setHeroWidth(nativeEvent.layout.width)} style={[surfaces.card, styles.hero]}>
         <View onLayout={({ nativeEvent }) => { sceneHeight.current = nativeEvent.layout.height; }} style={[styles.todayScene, { paddingTop: insets.top + 8 }]}>
-          <WeatherBackdrop code={weather?.current.code} daylight={weather?.current.daylight} />
+          <WeatherBackdrop code={weather?.current.code} daylight={weather?.current.daylight} cloudTop={insets.top + 30} />
           <View pointerEvents="none" style={styles.todayShade} />
           {locationControls}
-          <View style={styles.weatherHeading}><Text style={styles.heroLabel}>{weather?.observed === false ? 'LATEST FORECAST' : 'CURRENT WEATHER'}</Text><Text style={[styles.heroLabel, styles.alignRight]}>{loading ? 'UPDATING…' : weather ? `${weather.observed ? 'OBSERVED' : 'FORECAST'} ${time(weather.current.time)}` : 'UNAVAILABLE'}</Text></View>
+          <View style={styles.weatherHeading}><Text style={styles.heroLabel}>{weather?.observed === false ? 'Forecast' : 'Current weather'}</Text><Text style={[styles.heroLabel, styles.alignRight]}>{loading ? 'Updating…' : weather ? `${weather.observed ? 'Observed' : 'Forecast'} ${time(weather.current.time)}` : 'Unavailable'}</Text></View>
           <Text accessibilityRole="header" adjustsFontSizeToFit minimumFontScale={0.5} numberOfLines={2} style={styles.cityTitle}>{city.name}</Text>
           <View style={styles.todayFocalRow}>
             <Text adjustsFontSizeToFit minimumFontScale={0.65} numberOfLines={1} style={styles.temperature}>{weather ? Math.round(weather.current.temperature) : '—'}°</Text>
@@ -124,8 +125,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       {best && <Pressable accessibilityRole="button" style={styles.textButton} onPress={() => setSelectedTime(best.time)}><Text style={styles.link}>Suggested outdoor time · {period(best)}</Text></Pressable>}
 
       </>}
-      {page === 'today' && <Text style={[styles.copy, { marginTop: 12, textAlign: 'center' }]}>Tap Sunny for a hop, or rub him side to side.</Text>}
-      {page === 'today' && <Pressable accessibilityRole="button" onPress={() => router.navigate('/plan')} style={styles.planLink}><View pointerEvents="none" style={styles.planRibbon} /><Text style={styles.label}>MAKE THE MOST OF TODAY</Text><Text style={styles.sectionTitle}>Find your time outside</Text><Text style={styles.copy}>Compare the weather for a walk, a ride or your next errand.</Text></Pressable>}
+      {page === 'today' && <Pressable accessibilityRole="button" onPress={() => router.navigate('/plan')} style={({ pressed }) => [styles.planLink, pressed && surfaces.pressed]}><Text style={styles.sectionTitle}>Plan some time outside</Text><Text style={styles.copy}>Find a good forecast for a walk, a ride or errands.</Text><Text style={styles.link}>Choose a time →</Text></Pressable>}
       {page === 'plan' && <OutdoorPlanner />}
       {page === 'forecast' && <Disclosure title="Daylight & sun times"><View style={[surfaces.card, styles.daylightCard]}>
         <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.dayIllustration}>
@@ -148,20 +148,15 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
         <WeatherBackdrop code={weather?.current.code} daylight={weather?.current.daylight} />
         <View pointerEvents="none" style={styles.sunnyShade} />
         <View style={styles.sunnyPosterHeading}>
-          <Text style={styles.sunnyKicker}>YOUR POCKET COMPANION</Text>
-          <View style={styles.sunnyLevelSeal}><Text style={styles.sunnyLevelLabel}>LEVEL</Text><Text style={styles.sunnyLevelValue}>{level}</Text></View>
+          <Text style={styles.sunnyKicker}>Sunny</Text>
+          <Text style={styles.sunnyLevel}>Level {level}</Text>
         </View>
         <View style={styles.sunnyStage}>
           <View style={styles.sunnyCharacter}><FocusSun level={level} size={260} /></View>
         </View>
-        <Text accessibilityRole="header" style={styles.sunnyName}>HELLO, SUNNY.</Text>
-        <View style={styles.sunnySpeech}>
-          <View pointerEvents="none" style={styles.sunnySpeechTail} />
-          <Text style={styles.sunnyCaption}>A little sunshine for your everyday adventures.</Text>
-        </View>
-        <Text style={styles.sunnyHint}>Tap Sunny to say hello · rub side to side for a happy wiggle · earn XP to unlock his next look</Text>
+        <Text style={styles.sunnyHint}>Tap for a hop. Rub gently for a smile.</Text>
       </View>
-      <Disclosure title="Sunny’s progress"><CharacterProgress /></Disclosure>
+      <CharacterProgress />
       <View style={styles.sectionHead}><Text style={styles.label}>SUNNY’S ACTIVITIES</Text><Text style={[styles.label, styles.alignRight]}>{completedActivities}/3 DAILY REWARDS</Text></View>
       <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/camera', params: { name: city.name, country: city.country, latitude: String(city.latitude), longitude: String(city.longitude) } })} style={({ pressed }) => [surfaces.button, styles.cameraButton, pressed && surfaces.pressed]}>
         <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.cameraIllustration}>
@@ -193,26 +188,19 @@ const styles = StyleSheet.create({
   homePage: { paddingTop: 0 },
   homeMetric: { flex: 1, minWidth: 0, gap: 4 },
   homeMetricLabel: { minHeight: 44 },
-  planRibbon: { position: 'absolute', right: -36, top: -44, width: 150, height: 150, borderRadius: 75, backgroundColor: '#F0D787', opacity: 0.35 },
-  todayScene: { borderBottomLeftRadius: 80, overflow: 'hidden', padding: 20, paddingTop: 18, paddingBottom: 26 },
+  todayScene: { borderBottomLeftRadius: 56, overflow: 'hidden', padding: layout.gutter, paddingBottom: 24 },
   todayShade: { ...StyleSheet.absoluteFill, backgroundColor: '#111D3B70', backgroundImage: 'linear-gradient(180deg, #111D3B55, #111D3B00 45%, #111D3B70)' },
-  todayFocalRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginTop: 12 },
-  todayCharacter: { alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  todayFocalRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
+  todayCharacter: { alignItems: 'center', justifyContent: 'center', marginTop: 0 },
   todayFooterLabel: { color: ink, fontSize: 16, lineHeight: 22, flexShrink: 1 },
   sunnyPoster: { borderBottomLeftRadius: 12, borderBottomRightRadius: 12, marginHorizontal: -layout.gutter, backgroundColor: blue, overflow: 'hidden', padding: layout.gutter, paddingBottom: 32, gap: 16 },
   sunnyShade: { ...StyleSheet.absoluteFill, backgroundColor: '#111D3B26', backgroundImage: 'linear-gradient(180deg, #111D3B66 0%, #111D3B00 32%, #111D3BBF 100%)' },
   sunnyPosterHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 20 },
-  sunnyKicker: { flex: 1, maxWidth: 240, color: paper, fontSize: 20, lineHeight: 27, fontWeight: '700', letterSpacing: 1, textShadowColor: '#172B49', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
-  sunnyLevelSeal: { minWidth: 88, minHeight: 88, borderRadius: 100, padding: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: acid, borderWidth: 2, borderColor: '#F4EBD3', gap: 2 },
-  sunnyLevelLabel: { color: ink, fontSize: 16, lineHeight: 20, fontWeight: '700', letterSpacing: 1 },
-  sunnyLevelValue: { color: blue, fontFamily: posterFont, fontSize: 32, lineHeight: 36, fontWeight: '900' },
+  sunnyKicker: { flex: 1, color: paper, fontSize: 20, lineHeight: 28, fontWeight: '600' },
+  sunnyLevel: { color: paper, fontSize: 18, lineHeight: 26, fontWeight: '600', fontVariant: ['tabular-nums'] },
   sunnyStage: { height: 320, alignItems: 'center', justifyContent: 'center' },
   sunnyCharacter: { alignItems: 'center', justifyContent: 'center' },
-  sunnyName: { ...posterTitle, fontFamily: posterFont, fontWeight: '900', fontSize: 48, lineHeight: 56, textAlign: 'center', color: '#F6C749', textShadowColor: '#101F65' },
-  sunnySpeech: { alignSelf: 'center', width: '100%', maxWidth: 480, backgroundColor: softColors.surface, borderRadius: layout.radius, padding: layout.panelPadding, marginTop: 8 },
-  sunnySpeechTail: { position: 'absolute', top: -9, left: '48%', width: 20, height: 20, backgroundColor: softColors.surface, transform: [{ rotate: '45deg' }] },
-  sunnyCaption: { color: ink, fontSize: 22, lineHeight: 30, textAlign: 'center', fontWeight: '500' },
-  sunnyHint: { color: paper, fontSize: 18, lineHeight: 26, textAlign: 'center', alignSelf: 'center', maxWidth: 440, paddingTop: 4, textShadowColor: '#172B49', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
+  sunnyHint: { color: paper, fontSize: 16, lineHeight: 24, textAlign: 'center', alignSelf: 'center', maxWidth: 440 },
   pageHeading: { alignSelf: 'stretch', borderBottomWidth: 2, borderColor: blue, paddingBottom: 18, gap: 8 },
   pageTitle: { fontFamily: posterFont, fontSize: 44, fontWeight: '900', color: blue },
   pageCity: { alignSelf: 'flex-start', fontSize: 18, lineHeight: 26, color: ink, flexShrink: 1, marginBottom: 12 },
@@ -221,7 +209,7 @@ const styles = StyleSheet.create({
   statusCopy: { color: ink, fontSize: 16, lineHeight: 22 },
   alignRight: { textAlign: 'right', marginLeft: 'auto' },
   weatherHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 6 },
-  cityTitle: { fontSize: 52, lineHeight: 62, fontWeight: '900', textTransform: 'uppercase', color: paper, textAlign: 'left', letterSpacing: -1.4, paddingTop: 20, flexShrink: 1 },
+  cityTitle: { fontSize: 44, lineHeight: 52, fontWeight: '900', textTransform: 'uppercase', color: paper, textAlign: 'left', letterSpacing: -1, paddingTop: 16, flexShrink: 1 },
   sunsetColumn: { alignItems: 'flex-end' },
   metricLabel: { minHeight: 44, lineHeight: 22 },
   metricColumn: { flexGrow: 1, flexBasis: 130, minWidth: 0, gap: 4, justifyContent: 'space-between' },
@@ -238,7 +226,7 @@ const styles = StyleSheet.create({
   dayTrack: { borderRadius: 6, height: 10, backgroundColor: '#E9E3D4', overflow: 'hidden' },
   dayFill: { height: '100%', backgroundColor: '#836326' },
   heroMetrics: { flexDirection: 'row', alignItems: 'flex-start', gap: layout.gap, marginHorizontal: layout.gutter, marginTop: 24, marginBottom: 12, padding: layout.panelPadding, borderRadius: layout.radius, backgroundColor: softColors.surface }, metricValue: { color: blue, fontSize: 26, lineHeight: 34, fontWeight: '600', fontVariant: ['tabular-nums'], marginTop: 4 }, rainDetails: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 8 }, rainValue: { color: blue, fontSize: 40, lineHeight: 48, fontWeight: '600', fontVariant: ['tabular-nums'], marginTop: 4 }, breakSpacing: { marginTop: 28 },
-  safe: { flex: 1, backgroundColor: paper }, page: { width: '100%', alignSelf: 'center', paddingHorizontal: layout.gutter, paddingTop: 8, paddingBottom: 32 },
+  safe: { flex: 1, backgroundColor: paper }, page: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: layout.gutter, paddingTop: 8, paddingBottom: 32 },
   masthead: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 2, borderColor: ink, paddingTop: 9 }, label: { fontSize: 16, lineHeight: 22, letterSpacing: 0.2, color: ink, fontWeight: '500' },
   wordmark: { fontFamily: posterFont, fontSize: 88, lineHeight: 100, fontWeight: '900', letterSpacing: -1, color: blue, width: '100%', textAlign: 'center' },
   locationRow: { alignItems: 'flex-end', marginBottom: 8, gap: 8 }, location: { fontSize: 16, fontWeight: '600', color: ink, flexShrink: 1 },

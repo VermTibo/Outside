@@ -24,13 +24,13 @@ export function OutdoorPlanner() {
     return zonedRange(window.start, window.end, displayTimezone);
   }
   return <View style={styles.root}>
-    <Text style={styles.eyebrow}>YOUR NEXT 24 HOURS · {city.name.toUpperCase()}</Text>
+    <Text style={styles.eyebrow}>Next 24 hours in {city.name}</Text>
     <TimeZoneSelector />
-    <Disclosure title="How the planner works"><Text style={styles.intro}>A little fresh air, at a better time.</Text><Text style={styles.copy}>Choose what you’re heading out for. We compare daylight, rain, temperature and wind. Best weather favours lower precipitation, lighter wind and temperatures nearer 18°C; Soonest picks the first qualifying window. Only forecast periods long enough for your whole outing are included.</Text></Disclosure>
+    <Disclosure title="How the planner works"><Text style={styles.copy}>We compare daylight, rain, temperature and wind. Best weather favours lower precipitation, lighter wind and temperatures nearer 18°C; Soonest picks the first matching window. Each window has room for your whole outing.</Text></Disclosure>
     <View style={styles.choices}>{(['Walk', 'Cycle', 'Errands'] as const).map((item) => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: activity === item }} onPress={() => setActivity(item)} style={[styles.choice, activity === item && styles.chosen]}><Text style={[styles.choiceText, activity === item && styles.chosenText]}>{item}</Text></Pressable>)}</View>
-    <Text style={styles.eyebrow}>HOW LONG ARE YOU HEADING OUT?</Text>
+    <Text style={styles.eyebrow}>Duration</Text>
     <View style={styles.choices}>{[15, 30, 60].map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: minutes === value }} onPress={() => setMinutes(value)} style={[styles.choice, minutes === value && styles.chosen]}><Text style={[styles.choiceText, minutes === value && styles.chosenText]}>{value} min</Text></Pressable>)}</View>
-    <Text style={styles.eyebrow}>WHAT MATTERS MOST?</Text>
+    <Text style={styles.eyebrow}>Sort by</Text>
     <View style={styles.choices}>{(['Best weather', 'Soonest'] as const).map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: order === value }} onPress={() => setOrder(value)} style={[styles.choice, order === value && styles.chosen]}><Text style={[styles.choiceText, order === value && styles.chosenText]}>{value}</Text></Pressable>)}</View>
     <View style={styles.ticket} accessibilityLiveRegion="polite">
       <Text style={styles.eyebrow}>{best ? (order === 'Soonest' ? 'FIRST MATCH · ' : 'BEST MATCH · ') + activity.toUpperCase() : 'OUTDOOR OUTLOOK'}</Text>
