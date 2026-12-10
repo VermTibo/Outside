@@ -23,6 +23,12 @@ npx expo install --fix      # fix incompatible package versions
 
 Run lint and typecheck before declaring any task done.
 
+## GitHub workflow
+
+- The user authorizes committing and pushing each completed change to `origin` (`https://github.com/VermTibo/Outside.git`) after the required checks pass, without asking for confirmation again.
+- Use a descriptive commit message and push the current working branch. Report any failed checks or blocked pushes.
+- Keep secrets and local environment files out of commits, and preserve unrelated uncommitted work.
+
 ## Navigation & Routing
 
 - Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
