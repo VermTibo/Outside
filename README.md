@@ -60,7 +60,9 @@ Run `node --test scripts/test-weather-feedback.cjs scripts/test-outdoor-planner.
 
 ## Sunny account progress
 
-Apply `supabase/migrations/202612100001_sunny_progress.sql` once in the project’s SQL Editor (or through your migration workflow). It creates `outside_progress`, an internal reward ledger, and `sync_my_progress`. The migration is transactional. It does not modify profiles, authentication settings, or existing user records.
+The migration `supabase/migrations/202612100001_sunny_progress.sql` was applied to the connected Supabase project on 10 December 2026. Both progress tables have row-level security enabled, direct inserts are denied, and anonymous users cannot execute `sync_my_progress`. The signed-in web app confirmed “Saved to your account.”
+
+For a new database, apply this migration once in the SQL Editor or through your migration workflow. It creates `outside_progress`, an internal reward ledger, and `sync_my_progress`. The migration is transactional. It does not modify profiles, authentication settings, or existing user records.
 
 - XP and the generated level belong to `auth.uid()`. Users can read their own progress; only the authenticated RPC writes it. No service-role key belongs in the app.
 - The server assigns 40 XP for a photo, 20 for a quiz, and 30 for a reflection or break. A unique daily reward key prevents duplicate daily rewards across devices; event IDs make retries safe. Separate completed breaks each count.
