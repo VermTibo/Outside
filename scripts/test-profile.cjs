@@ -31,5 +31,5 @@ test('does not report success for missing confirmation or database failures', as
  await assert.rejects(h.saveDisplayName('Tibo',new AbortController().signal),/did not confirm/);
  const failure=harness({data:null,error:{code:'42501',message:'denied'}});
  await assert.rejects(failure.saveDisplayName('Tibo',new AbortController().signal));
- assert.match(failure.profileErrorMessage({code:'PGRST202'}),/Run the profile SQL/);
+ assert.match(failure.profileErrorMessage({code:'PGRST202'}),/temporarily unavailable/);
 });

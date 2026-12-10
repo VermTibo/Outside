@@ -13,7 +13,7 @@ export function weatherScene(code?: number) {
 }
 
 /** Decorative scenery shared by Today and Sunny; never intercepts character taps. */
-export function WeatherBackdrop({ code, daylight = true }: { code?: number; daylight?: boolean }) {
+export function WeatherBackdrop({ code, daylight = true, cloudTop = 28 }: { code?: number; daylight?: boolean; cloudTop?: number }) {
   const scene = weatherScene(code);
   const clear = scene === 'clear' || scene === 'partly';
   const clouds = ['partly', 'cloud', 'rain', 'snow', 'storm'].includes(scene);
@@ -21,7 +21,7 @@ export function WeatherBackdrop({ code, daylight = true }: { code?: number; dayl
   return <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { overflow: 'hidden', backgroundColor: sky[0], backgroundImage: `linear-gradient(165deg, ${sky[0]}, ${sky[1]})` }]}>
     {clear && <View style={[styles.orb, { backgroundColor: daylight ? '#F6C749' : '#F1E9C9', width: daylight ? 190 : 75, height: daylight ? 190 : 75, top: daylight ? 22 : 25 }]} />}
     {!daylight && clear && [9, 25, 48, 72, 88].map((left, i) => <View key={left} style={{ position: 'absolute', left: `${left}%`, top: 25 + (i % 3) * 35, width: 3, height: 3, borderRadius: 2, backgroundColor: '#F4EBD3' }} />)}
-    {clouds && [0, 1, 2].map(i => <View key={i} style={[styles.cloud, { left: `${i * 36 - 12}%`, top: 28 + (i % 2) * 36, opacity: daylight ? 0.85 : 0.35, backgroundColor: scene === 'storm' ? '#9AA8B7' : '#E3E9E2' }]} />)}
+    {clouds && [0, 1, 2].map(i => <View key={i} style={[styles.cloud, { left: `${i * 36 - 12}%`, top: cloudTop + (i % 2) * 30, opacity: daylight ? 0.72 : 0.3, backgroundColor: scene === 'storm' ? '#9AA8B7' : '#E3E9E2' }]} />)}
     {(scene === 'rain' || scene === 'storm' || scene === 'snow') && Array.from({ length: 20 }, (_, i) => <View key={i} style={{ position: 'absolute', left: `${5 + (i * 17) % 92}%`, top: 100 + (i * 29) % 150, width: scene === 'snow' ? 5 : 2, height: scene === 'snow' ? 5 : 20, borderRadius: 3, backgroundColor: '#EDF3E9', opacity: 0.65, transform: [{ rotate: '18deg' }] }} />)}
     {scene === 'mist' && [65, 110, 160, 210].map(top => <View key={top} style={{ position: 'absolute', top, left: '-10%', width: '120%', height: 12, backgroundColor: '#DEE4D5', opacity: 0.35, transform: [{ rotate: '-6deg' }] }} />)}
     <View style={[styles.land, { backgroundColor: daylight ? '#718D8A' : '#263E53' }]} />
