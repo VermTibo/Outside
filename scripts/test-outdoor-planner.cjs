@@ -1,0 +1,69 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const ts = require('typescript');
+const exported = {};
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/lib/outdoor-planner.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: exported });
+const { outdoorWindows, packingAdvice } = exported;
+const hour = { time: 1000, temperature: 18, wind: 10, rain: 10, rainAmount: 0, daylight: true, code: 800 };
+test('excludes dark, severe, hot, windy and missing precipitation periods', () => {
+  for (const change of [{ daylight: false }, { code: 211 }, { temperature: 35 }, { wind: 40 }, { rain: null, rainAmount: null }]) {
+    assert.equal(outdoorWindows([{ ...hour, ...change }], 'Walk').length, 0);
+  }
+});
+test('cycling applies a lower wind limit than walking', () => {
+  const windy = { ...hour, wind: 23 };
+  assert.equal(outdoorWindows([windy], 'Walk').length, 1);
+  assert.equal(outdoorWindows([windy], 'Cycle').length, 0);
+});
+test('uses precipitation amount when probability is unavailable', () => {
+  assert.equal(outdoorWindows([{ ...hour, rain: null, rainAmount: 0.1 }], 'Walk').length, 1);
+  assert.equal(outdoorWindows([{ ...hour, rain: null, rainAmount: 2 }], 'Walk').length, 0);
+});
+test('ranks mild dry periods first and resolves equal scores chronologically', () => {
+  const hours = [{ ...hour, time: 3000, rain: 20 }, { ...hour, time: 2000 }, hour];
+  assert.equal(outdoorWindows(hours, 'Walk')[0].time, 1000);
+  assert.equal(hours[0].time, 3000);
+});
+test('packing advice responds to activity and temperature', () => {
+  assert.ok(packingAdvice({ ...hour, temperature: 8 }, 'Cycle').some(x => x.includes('warm')));
+  assert.ok(packingAdvice(hour, 'Cycle').some(x => x.includes('helmet')));
+});
+const { planWindows, plannerExplanation } = exported;
+const now = 1800000000000;
+const start = now / 1000;
+const report = (hours, extra = {}) => ({ hours, fetchedAt: now, intervalHours: 3, sun: null, ...extra });
+const period = { ...hour, time: start + 3600, periodStart: start - 3600, periodEnd: start + 3600 };
+test('clips elapsed time and requires room for the whole outing', () => {
+  const weather = report([period]);
+  assert.equal(planWindows(weather, 'Walk', 30, now)[0].start, start);
+  assert.equal(planWindows(weather, 'Walk', 60, now + 60000).length, 0);
+  assert.equal(planWindows(report([{ ...period, periodEnd: start }]), 'Walk', 15, now).length, 0);
+});
+test('clips to sunset and rejects outings after sunset', () => {
+  const weather = report([period], { sun: { sunrise: start - 20000, sunset: start + 1200 } });
+  assert.equal(planWindows(weather, 'Walk', 15, now)[0].end, start + 1200);
+  assert.equal(planWindows(weather, 'Walk', 30, now).length, 0);
+  assert.equal(planWindows(weather, 'Walk', 15, now + 1300000).length, 0);
+});
+test('rejects stale reports, contradictory rain amounts and invalid values', () => {
+  assert.equal(planWindows(report([period], { fetchedAt: now - 31 * 60000 }), 'Walk', 15, now).length, 0);
+  for (const change of [{ rain: -1 }, { rain: NaN }, { rainAmount: 4 }, { rainAmount: -1 }]) {
+    assert.equal(outdoorWindows([{ ...hour, ...change }], 'Walk').length, 0);
+  }
+});
+test('includes next-day periods within 24 hours and explains missing daylight', () => {
+  assert.equal(planWindows(report([{ ...period, periodStart: start + 20 * 3600, periodEnd: start + 23 * 3600 }]), 'Walk', 60, now).length, 1);
+  assert.equal(planWindows(report([{ ...period, periodStart: start + 25 * 3600, periodEnd: start + 28 * 3600 }]), 'Walk', 60, now).length, 0);
+  assert.match(plannerExplanation([{ ...hour, daylight: false }], 'Walk'), /No daylight/);
+});
+test('supports cold outings below five degrees with matching clothing advice', () => {
+  for (const temperature of [4, 0, -5, -10]) {
+    assert.equal(outdoorWindows([{ ...hour, temperature }], 'Walk').length, 1);
+    assert.ok(packingAdvice({ ...hour, temperature }, 'Walk').some(tip => tip.includes('gloves')));
+  }
+  assert.ok(packingAdvice({ ...hour, temperature: 0 }, 'Cycle').some(tip => tip.includes('ice')));
+  assert.equal(outdoorWindows([{ ...hour, temperature: -11 }], 'Walk').length, 0);
+  assert.equal(outdoorWindows([{ ...hour, temperature: -2, code: 601 }], 'Walk').length, 0);
+});

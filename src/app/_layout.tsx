@@ -1,18 +1,21 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { AuthProvider, useAuth } from '@/components/auth-provider';
+import { SupabaseLifecycle } from '@/components/supabase-lifecycle';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { ActivityIndicator, Platform, Text, View } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
-  );
+if (Platform.OS !== 'web') void SplashScreen.preventAutoHideAsync().catch(() => {});
+function Routes() {
+  const { session, ready } = useAuth();
+  return <View style={{ flex: 1, backgroundColor: '#F4EBD3' }} onLayout={() => { if (Platform.OS !== 'web') void SplashScreen.hideAsync().catch(() => {}); }}>
+    {!ready ? <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16 }}><ActivityIndicator color="#163DB5" /><Text style={{ fontSize: 16, color: '#163DB5' }}>Restoring your session…</Text></View> : <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#F4EBD3' } }}>
+      <Stack.Protected guard={!!session}><Stack.Screen name="(authenticated)" /></Stack.Protected>
+      <Stack.Protected guard={!session}><Stack.Screen name="login" /></Stack.Protected>
+      <Stack.Screen name="auth/callback" />
+    </Stack>}
+  </View>;
+}
+export default function RootLayout() {
+  return <AuthProvider><SupabaseLifecycle /><StatusBar style="dark" /><Routes /></AuthProvider>;
 }

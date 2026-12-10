@@ -1,0 +1,35 @@
+import { StyleSheet, View } from 'react-native';
+
+export function weatherScene(code?: number) {
+  if (code == null) return 'unknown';
+  if (code >= 200 && code < 300) return 'storm';
+  if (code >= 300 && code < 600) return 'rain';
+  if (code >= 600 && code < 700) return 'snow';
+  if (code >= 700 && code < 800) return 'mist';
+  if (code === 800) return 'clear';
+  if (code === 801 || code === 802) return 'partly';
+  if (code === 803 || code === 804) return 'cloud';
+  return 'unknown';
+}
+
+/** Decorative scenery shared by Today and Sunny; never intercepts character taps. */
+export function WeatherBackdrop({ code, daylight = true }: { code?: number; daylight?: boolean }) {
+  const scene = weatherScene(code);
+  const clear = scene === 'clear' || scene === 'partly';
+  const clouds = ['partly', 'cloud', 'rain', 'snow', 'storm'].includes(scene);
+  const sky = !daylight ? ['#111D3B', '#435878'] : scene === 'storm' ? ['#26344C', '#738298'] : scene === 'rain' ? ['#4D6887', '#9CB6C0'] : scene === 'snow' ? ['#8FAABD', '#E1EBE6'] : scene === 'mist' || scene === 'unknown' ? ['#8EAAA9', '#CCD4C7'] : scene === 'cloud' ? ['#718BA7', '#C3D1CC'] : ['#3975BF', '#B6DCDD'];
+  return <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { overflow: 'hidden', backgroundColor: sky[0], backgroundImage: `linear-gradient(165deg, ${sky[0]}, ${sky[1]})` }]}>
+    {clear && <View style={[styles.orb, { backgroundColor: daylight ? '#F6C749' : '#F1E9C9', width: daylight ? 190 : 75, height: daylight ? 190 : 75, top: daylight ? 22 : 25 }]} />}
+    {!daylight && clear && [9, 25, 48, 72, 88].map((left, i) => <View key={left} style={{ position: 'absolute', left: `${left}%`, top: 25 + (i % 3) * 35, width: 3, height: 3, borderRadius: 2, backgroundColor: '#F4EBD3' }} />)}
+    {clouds && [0, 1, 2].map(i => <View key={i} style={[styles.cloud, { left: `${i * 36 - 12}%`, top: 28 + (i % 2) * 36, opacity: daylight ? 0.85 : 0.35, backgroundColor: scene === 'storm' ? '#9AA8B7' : '#E3E9E2' }]} />)}
+    {(scene === 'rain' || scene === 'storm' || scene === 'snow') && Array.from({ length: 20 }, (_, i) => <View key={i} style={{ position: 'absolute', left: `${5 + (i * 17) % 92}%`, top: 100 + (i * 29) % 150, width: scene === 'snow' ? 5 : 2, height: scene === 'snow' ? 5 : 20, borderRadius: 3, backgroundColor: '#EDF3E9', opacity: 0.65, transform: [{ rotate: '18deg' }] }} />)}
+    {scene === 'mist' && [65, 110, 160, 210].map(top => <View key={top} style={{ position: 'absolute', top, left: '-10%', width: '120%', height: 12, backgroundColor: '#DEE4D5', opacity: 0.35, transform: [{ rotate: '-6deg' }] }} />)}
+    <View style={[styles.land, { backgroundColor: daylight ? '#718D8A' : '#263E53' }]} />
+    <View style={[styles.land, { left: '30%', bottom: -88, backgroundColor: daylight ? '#315C79' : '#182C48', transform: [{ rotate: '-12deg' }] }]} />
+  </View>;
+}
+const styles = StyleSheet.create({
+  orb: { position: 'absolute', right: '12%', borderRadius: 100 },
+  cloud: { position: 'absolute', width: 170, height: 66, borderRadius: 50 },
+  land: { position: 'absolute', width: '110%', height: 130, bottom: -80, left: '-25%', transform: [{ rotate: '12deg' }] },
+});

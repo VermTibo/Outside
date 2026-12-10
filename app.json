@@ -28,9 +28,21 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#F8F3E8"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow OUTSIDE to take a sky photo for your weather report.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow OUTSIDE to use your location for local weather."
         }
       ]
     ],
