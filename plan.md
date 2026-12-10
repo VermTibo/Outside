@@ -137,4 +137,4 @@ Primary files: `src/components/auth-provider.tsx`, `src/components/profile-name-
 
 ## Scope boundaries
 
-This plan records follow-up work; creating it does not execute the unchecked items. Keep the existing authentication scheme, database data, and user progress intact. Account syncing for Sunny is now implemented with a Supabase migration and regression tests. Live activation and visual/device checks must be verified separately; new features and app hosting remain separate decisions.
+This plan records follow-up work; creating it does not execute the unchecked items. Keep the existing authentication scheme, database data, and user progress intact. Account syncing for Sunny is implemented with a Supabase migration and regression tests. On 10 December 2026, the migration was applied to the connected project, table/function access restrictions were verified, and the signed-in web app confirmed account saving. The home and Sunny screens were visually checked at 393 × 852 in Chrome. Lint, type checking, 65 regression tests, and iOS/Android/web exports passed. Physical-device checks remain outstanding; new features and app hosting remain separate decisions.
