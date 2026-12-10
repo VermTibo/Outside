@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/components/auth-provider';
 import { useProgress } from '@/components/progress-provider';
+import { ProgressSyncStatus } from '@/components/progress-sync-status';
 import { OutsideMasthead } from '@/components/outside-masthead';
 import { SignOutButton } from '@/components/sign-out-button';
 import { characterLevel, XP_PER_LEVEL } from '@/lib/progression';
@@ -36,7 +37,7 @@ export default function ProfileScreen() {
         <View accessible accessibilityRole="progressbar" accessibilityLabel="Progress to Sunny’s next level" accessibilityValue={{ min: 0, max: XP_PER_LEVEL, now: progress }} style={styles.track}><View style={[styles.fill, { width: `${progress / XP_PER_LEVEL * 100}%` }]} /></View>
         <Text style={styles.copy}>{ready ? `${XP_PER_LEVEL - progress} XP to level ${level + 1}` : 'Loading progress…'}</Text>
         <Pressable accessibilityRole="button" onPress={() => router.navigate('/sunny')} style={styles.sunnyButton}><Text style={styles.sunnyButtonText}>Visit Sunny</Text></Pressable>
-        <Text style={styles.copy}>Sunny’s progress is saved on this device.</Text>
+        <ProgressSyncStatus />
       </View>
       <View style={styles.footer}><SignOutButton /></View>
     </ScrollView>
