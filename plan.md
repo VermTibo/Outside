@@ -1,6 +1,6 @@
 # OUTSIDE — project plan
 
-Updated: 30 November 2026
+Updated: 10 December 2026
 
 ## Goal
 
@@ -16,7 +16,7 @@ Implemented in the code; live device and service checks still need to confirm th
 - Forecast explanations and a saved time-zone selector for weather, planning, daylight, and photo-report times.
 - Weather-dependent scenery for Today and Sunny, including nighttime conditions.
 - A redesigned Sunny with blinking, head turns, waving, breathing, a tap-triggered hop, and a side-to-side rub reaction.
-- Level-based cheeks, shoes, hat, cape, and striped outfit, with progress stored locally. The requested one-time reset starts Sunny at level 0 with 0 XP; new progress is retained.
+- Level-based cheeks, shoes, hat, cape, and striped outfit, with progress cached locally and account syncing implemented. The requested one-time reset starts Sunny at level 0 with 0 XP; new progress is retained.
 - Sky photography and recognition, a daily quiz, and evening reflection rewards.
 - Supabase email/password login, Google OAuth, session persistence, and sign-out.
 - A collapsible display-name editor connected to the profile database integration.
@@ -137,4 +137,4 @@ Primary files: `src/components/auth-provider.tsx`, `src/components/profile-name-
 
 ## Scope boundaries
 
-This plan records follow-up work; creating it does not execute the unchecked items. Keep the existing authentication scheme, database data, and user progress intact. Cloud syncing Sunny's progress, new features, and production deployment are separate decisions.
+This plan records follow-up work; creating it does not execute the unchecked items. Keep the existing authentication scheme, database data, and user progress intact. Account syncing for Sunny is now implemented with a Supabase migration and regression tests. Live activation and visual/device checks must be verified separately; new features and app hosting remain separate decisions.

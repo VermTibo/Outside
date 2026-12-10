@@ -2,6 +2,7 @@ import { layout, posterFont, posterTitle, softColors, surfaces } from '@/constan
 import { characterLevel, nextAppearance, XP_PER_LEVEL } from '@/lib/progression';
 import { StyleSheet, Text, View } from 'react-native';
 import { useProgress } from './progress-provider';
+import { ProgressSyncStatus } from './progress-sync-status';
 
 export function CharacterProgress() {
   const { xp, ready, message } = useProgress();
@@ -13,6 +14,7 @@ export function CharacterProgress() {
     <View style={styles.row}><Text style={styles.copy}>{progress} / {XP_PER_LEVEL} XP</Text><Text style={styles.copy}>{XP_PER_LEVEL - progress} XP to level {level + 1}</Text></View>
     <Text style={styles.rule}>Next unlock · {nextAppearance(level)}</Text>
     {!!message && <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text>}
+    <ProgressSyncStatus />
   </View>;
 }
 const styles = StyleSheet.create({
