@@ -94,7 +94,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
         <Text style={styles.label}>{selectedTime !== null && selected?.time === selectedTime ? 'SELECTED FORECAST PERIOD' : 'NEXT FORECAST PERIOD'}</Text>
         {selected && <Text style={styles.copy}>{period(selected).split(' · ')[0]}</Text>}
         <Text style={styles.windowTime}>{selected ? period(selected).split(' · ').slice(1).join(' · ') : loading ? 'Loading forecast…' : 'No forecast yet'}</Text>
-        {selected && <Text style={styles.windowCopy}>{condition(selected.code)} · {Math.round(selected.temperature)}°C · {Math.round(selected.wind)} km/h wind{ '\n' }{selected.daylight ? 'Daylight' : 'After dark'}</Text>}
+        {selected && <Text style={styles.windowCopy}>{condition(selected.code)} · {Math.round(selected.temperature)}°C{'\n'}Wind {Math.round(selected.wind)} km/h · {selected.daylight ? 'Daylight' : 'After dark'}</Text>}
         {selected && weather && <View style={styles.rainDetails}>
           <View style={styles.metricColumn}><Text style={[styles.label, styles.metricLabel]}>{selected.rain !== null ? 'PRECIPITATION CHANCE' : 'PRECIPITATION'}</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.rainValue}>{rainReading(selected)}</Text></View>
           {selected.rain !== null && selected.rainAmount !== null && <View style={styles.metricColumn}><Text style={[styles.label, styles.metricLabel]}>{weather.source === 'OpenWeatherMap' ? 'RAIN AMOUNT' : 'PRECIPITATION AMOUNT'}</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.rainValue}>{amountLabel(selected.rainAmount)}</Text></View>}
