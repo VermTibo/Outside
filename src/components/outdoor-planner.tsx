@@ -42,10 +42,9 @@ export function OutdoorPlanner() {
         {outing && <>
           <Text style={styles.eyebrow}>SUGGESTED {minutes}-MINUTE OUTING</Text>
           <Text style={styles.copy}>{zonedRange(outing.departure, outing.returnAt, displayTimezone)}</Text>
-          <Text style={styles.copy}>Leave by {localTime(outing.latestStart, displayTimezone)} to fit the full outing before this window ends. The suggested departure is a convenient time inside the forecast period, not a minute-by-minute prediction.</Text>
+          <Text style={styles.copy}>Leave by {localTime(outing.latestStart, displayTimezone)} to finish within this window.</Text>
           {weather?.sun?.sunset != null && outing.returnAt <= weather.sun.sunset && weather.sun.sunset - outing.returnAt <= 7200 && <Text style={styles.copy}>About {Math.floor((weather.sun.sunset - outing.returnAt) / 60)} minutes of daylight remain after the suggested return. Sunset: {localTime(weather.sun.sunset, displayTimezone)}.</Text>}
         </>}
-        {planningReasons(best, activity).map(reason => <Text key={reason} style={styles.copy}>{reason}</Text>)}
         <View style={styles.metrics}>
           <View style={styles.metric}><Text style={[styles.eyebrow, styles.metricLabel]}>TEMPERATURE</Text><Text style={styles.value}>{Math.round(best.temperature)}°C</Text></View>
           <View style={styles.metric}><Text style={[styles.eyebrow, styles.metricLabel]}>WIND</Text><Text style={styles.value}>{Math.round(best.wind)} km/h</Text></View>
@@ -54,6 +53,10 @@ export function OutdoorPlanner() {
         <Pressable accessibilityRole="button" style={styles.button} onPress={() => { setSelectedTime(best.time); router.navigate('/forecast'); }}><Text style={styles.buttonText}>See this forecast</Text></Pressable>
       </> : <><Text style={styles.copy}>{stale ? 'Update the report before choosing a time to go out.' : !weather ? 'Your local forecast will appear here once it is available.' : plannerExplanation(upcoming, activity)}</Text><Pressable accessibilityRole="button" disabled={loading} onPress={refresh} style={styles.button}><Text style={styles.buttonText}>{loading ? 'Updating…' : 'Refresh weather'}</Text></Pressable></>}
     </View>
+    {best && <Disclosure title="Why this time"><View style={styles.checklist}>
+      {planningReasons(best, activity).map(reason => <Text key={reason} style={styles.copy}>{reason}</Text>)}
+      {outing && <Text style={styles.copy}>The suggested departure is a convenient time inside the forecast period, not a minute-by-minute prediction.</Text>}
+    </View></Disclosure>}
     {best && <Disclosure title="Before you go"><View style={styles.checklist}>{packingAdvice(best, activity).map((tip) => <View key={tip} style={styles.tip}><Text style={[styles.copy, styles.tipText]}>{tip}</Text></View>)}</View></Disclosure>}
     {best && windows.length > 1 && <Disclosure title="Other good windows"><View style={styles.checklist}>{windows.slice(1, 3).map((window) => <Pressable key={window.hour.time} accessibilityRole="button" onPress={() => { setSelectedTime(window.hour.time); router.navigate('/forecast'); }} style={styles.alternative}><Text style={styles.alternativeTime}>{windowLabel(window)}</Text><Text style={styles.copy}>{Math.round(window.hour.temperature)}°C · {rainReading(window.hour)} · {Math.round(window.hour.wind)} km/h</Text></Pressable>)}</View></Disclosure>}
     <Disclosure title="How the planner works"><Text style={styles.copy}>We compare daylight, rain, temperature and wind. Best weather favours lower precipitation, lighter wind and temperatures nearer 18°C; Soonest picks the first matching window. Each window has room for your whole outing.</Text></Disclosure>
