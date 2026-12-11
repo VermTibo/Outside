@@ -31,6 +31,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
   const isHome = page === 'today';
   const insets = useSafeAreaInsets();
   const sceneHeight = useRef(Infinity);
+  const [homeCloudTop, setHomeCloudTop] = useState(320);
   const [weatherBehindStatusBar, setWeatherBehindStatusBar] = useState(true);
   useFocusEffect(useCallback(() => {
     StatusBar.setStyle(isHome && weatherBehindStatusBar ? 'light' : 'dark');
@@ -67,7 +68,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
 
       {page === 'today' && <View onLayout={({ nativeEvent }) => setHeroWidth(nativeEvent.layout.width)} style={[surfaces.card, styles.hero]}>
         <View onLayout={({ nativeEvent }) => { sceneHeight.current = nativeEvent.layout.height; }} style={[styles.todayScene, { paddingTop: insets.top + 8 }]}>
-          <WeatherBackdrop code={weather?.current.code} daylight={weather?.current.daylight} cloudTop={insets.top + 30} />
+          <WeatherBackdrop code={weather?.current.code} daylight={weather?.current.daylight} cloudTop={homeCloudTop} />
           <View pointerEvents="none" style={styles.todayShade} />
           {locationControls}
           <View style={styles.weatherHeading}><Text style={styles.heroLabel}>{weather?.observed === false ? 'Forecast' : 'Current weather'}</Text><Text style={[styles.heroLabel, styles.alignRight]}>{loading ? 'Updating…' : weather ? `${weather.observed ? 'Observed' : 'Forecast'} ${time(weather.current.time)}` : 'Unavailable'}</Text></View>
@@ -75,7 +76,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
           <View style={styles.todayFocalRow}>
             <Text adjustsFontSizeToFit minimumFontScale={0.65} numberOfLines={1} style={styles.temperature}>{weather ? Math.round(weather.current.temperature) : '—'}°</Text>
           </View>
-          <View style={styles.todayCharacter}><FocusSun level={level} size={homeSunnySize} /></View>
+          <View onLayout={({ nativeEvent }) => setHomeCloudTop(nativeEvent.layout.y + 16)} style={styles.todayCharacter}><FocusSun level={level} size={homeSunnySize} /></View>
           <View style={styles.conditions}>
             <Text style={styles.condition}>{weather ? condition(weather.current.code) : loading ? 'Reading the sky…' : 'No reading yet'}</Text>
             {weather?.current.feels != null && <Text style={styles.feels}>Feels like {Math.round(weather.current.feels)}°C</Text>}
