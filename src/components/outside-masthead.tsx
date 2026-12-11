@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { posterFont } from '@/constants/surfaces';
 
 export function OutsideMasthead({ title = 'OUTSIDE' }: { title?: string }) {
+  const { fontScale } = useWindowDimensions();
   const [width, setWidth] = useState(280);
   const size = Math.min(44, width / Math.max(3.25, title.length * 0.6));
   return <View style={styles.wrap} onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}>
-    <Text accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} minimumFontScale={0.6} style={[styles.title, { fontSize: size, lineHeight: size * 1.25 }]}>{title}</Text>
+    <Text accessibilityRole="header" adjustsFontSizeToFit={fontScale <= 1.3} numberOfLines={fontScale > 1.3 ? undefined : 1} minimumFontScale={0.6} style={[styles.title, { fontSize: size, lineHeight: size * 1.25 }]}>{title}</Text>
   </View>;
 }
 const styles = StyleSheet.create({

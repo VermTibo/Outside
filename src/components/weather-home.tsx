@@ -22,7 +22,9 @@ const ink = '#172B49', paper = '#F4EBD3', blue = '#163DB5', acid = '#F6C749';
 
 export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 'plan' | 'sunny' }) {
   const { displayTimezone, restored, heroWidth, setHeroWidth, showSources, setShowSources, automaticLocation, city, weather, loading, error, query, results, searching, searchMessage, showSearch, setShowSearch, selectedTime, setSelectedTime, clock, updateQuery, deviceLocation, useCurrentLocation, refresh, chooseCity, search, hours, best, selected, time, stale, level, nextForecast, today, completedActivities, daylightProgress, daylightCaption, amountChart, period, photoDay } = useWeather();
-  const { height } = useWindowDimensions();
+  const { height, width, fontScale } = useWindowDimensions();
+  const largeText = fontScale > 1.3;
+  const forecastCardWidth = Math.min(Math.max(144, 144 * fontScale), Math.max(144, width - layout.gutter * 2));
   const homeSunnySize = Math.max(200, Math.min(290, heroWidth - 80, height * 0.33));
   const longestCityWord = Math.max(1, ...city.name.trim().split(/\s+/).map(word => word.length));
   const cityFontSize = Math.max(24, Math.min(44, (heroWidth - layout.gutter * 2) / (longestCityWord * 0.76)));
@@ -37,7 +39,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
 
   const locationControls = <>
       {!isHome && <OutsideMasthead title={page === 'forecast' ? 'FORECAST' : page === 'plan' ? 'PLAN' : 'SUNNY'} />}
-      {page !== 'sunny' && <View style={[styles.locationRow, !isHome && styles.pageLocationRow]}>
+      {page !== 'sunny' && <View style={[styles.locationRow, !isHome && styles.pageLocationRow, !isHome && largeText && styles.stackedControls]}>
         {!isHome && <Text style={styles.pageCity}>{city.name}</Text>}
         <Pressable accessibilityRole="button" accessibilityLabel="Change forecast city" disabled={!restored} accessibilityState={{ expanded: showSearch, disabled: !restored }} onPress={() => setShowSearch(!showSearch)} style={({ pressed }) => [styles.cityButton, isHome && styles.homeCityButton, pressed && surfaces.pressed, !restored && styles.disabledButton]}><Text style={[styles.cityButtonText, isHome && styles.whiteText]}>{showSearch ? 'Close search' : 'Change city'}</Text></Pressable>
       </View>}
@@ -48,7 +50,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       {page !== 'sunny' && showSearch && <View style={styles.searchPanel}>
         <Pressable accessibilityRole="button" disabled={automaticLocation && deviceLocation.locating} onPress={useCurrentLocation} style={styles.textButton}><Text style={styles.link}>{automaticLocation && deviceLocation.locating ? 'Finding your location…' : 'Use my current location'}</Text></Pressable>
         <Text style={styles.sectionTitle}>Where are you heading?</Text>
-        <View style={styles.searchRow}>
+        <View style={[styles.searchRow, largeText && styles.stackedControls]}>
           <TextInput autoFocus style={styles.input} value={query} onChangeText={updateQuery} placeholder="City or town" placeholderTextColor="#74786E" accessibilityLabel="City or town" autoCorrect={false} returnKeyType="search" onSubmitEditing={() => void search()} />
           <Pressable accessibilityRole="button" accessibilityLabel="Search cities" style={({ pressed }) => [surfaces.button, styles.searchSubmit, pressed && surfaces.pressed]} onPress={() => void search()}>{searching ? <ActivityIndicator color={paper} /> : <Text style={styles.whiteText}>Find</Text>}</Pressable>
         </View>
@@ -69,7 +71,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
           <View pointerEvents="none" style={styles.todayShade} />
           {locationControls}
           <View style={styles.weatherHeading}><Text style={styles.heroLabel}>{weather?.observed === false ? 'Forecast' : 'Current weather'}</Text><Text style={[styles.heroLabel, styles.alignRight]}>{loading ? 'Updating…' : weather ? `${weather.observed ? 'Observed' : 'Forecast'} ${time(weather.current.time)}` : 'Unavailable'}</Text></View>
-          <Text accessibilityRole="header" adjustsFontSizeToFit minimumFontScale={0.5} numberOfLines={2} style={[styles.cityTitle, { fontSize: cityFontSize, lineHeight: cityFontSize * 1.2 }]}>{city.name}</Text>
+          <Text accessibilityRole="header" adjustsFontSizeToFit={!largeText} minimumFontScale={0.5} numberOfLines={largeText ? undefined : 2} style={[styles.cityTitle, { fontSize: cityFontSize, lineHeight: cityFontSize * 1.2 }]}>{city.name}</Text>
           <View style={styles.todayFocalRow}>
             <Text adjustsFontSizeToFit minimumFontScale={0.65} numberOfLines={1} style={styles.temperature}>{weather ? Math.round(weather.current.temperature) : '—'}°</Text>
           </View>
@@ -80,8 +82,8 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
           </View>
         </View>
         {weather && <View style={styles.heroMetrics}>
-          <View style={styles.homeMetric}><Text style={[styles.label, styles.homeMetricLabel]}>WIND</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.metricValue}>{Math.round(weather.current.wind)} <Text style={styles.label}>km/h</Text></Text></View>
-          {nextForecast && <View style={styles.homeMetric}><Text style={[styles.label, styles.homeMetricLabel]}>PRECIPITATION</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.metricValue}>{rainReading(nextForecast)}</Text><Text style={styles.copy}>{period(nextForecast)}</Text></View>}
+          <View style={[styles.homeMetric, largeText && styles.fullWidthMetric]}><Text style={[styles.label, styles.homeMetricLabel]}>WIND</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.metricValue}>{Math.round(weather.current.wind)} <Text style={styles.label}>km/h</Text></Text></View>
+          {nextForecast && <View style={[styles.homeMetric, largeText && styles.fullWidthMetric]}><Text style={[styles.label, styles.homeMetricLabel]}>PRECIPITATION</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.metricValue}>{rainReading(nextForecast)}</Text><Text style={styles.copy}>{period(nextForecast)}</Text></View>}
         </View>}
         <View style={styles.heroFooter}><Text style={styles.todayFooterLabel}>{weather ? `${weather.current.daylight ? 'DAYLIGHT' : 'AFTER DARK'} IN ${city.name.toUpperCase()}` : 'CHECKING WEATHER'}</Text><Pressable accessibilityRole="button" disabled={loading} onPress={refresh} style={styles.refreshButton}><Text style={[styles.link, { color: blue }]}>{loading ? 'Updating…' : 'Refresh'}</Text></Pressable></View>
       </View>
@@ -98,8 +100,8 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
         <Text style={styles.windowTime}>{selected ? period(selected).split(' · ').slice(1).join(' · ') : loading ? 'Loading forecast…' : 'No forecast yet'}</Text>
         {selected && <Text style={styles.windowCopy}>{condition(selected.code)} · {Math.round(selected.temperature)}°C{'\n'}Wind {Math.round(selected.wind)} km/h · {selected.daylight ? 'Daylight' : 'After dark'}</Text>}
         {selected && weather && <View style={styles.rainDetails}>
-          <View style={styles.metricColumn}><Text style={[styles.label, styles.metricLabel]}>{selected.rain !== null ? 'PRECIPITATION CHANCE' : 'PRECIPITATION'}</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.rainValue}>{rainReading(selected)}</Text></View>
-          {selected.rain !== null && selected.rainAmount !== null && <View style={styles.metricColumn}><Text style={[styles.label, styles.metricLabel]}>{weather.source === 'OpenWeatherMap' ? 'RAIN AMOUNT' : 'PRECIPITATION AMOUNT'}</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.rainValue}>{amountLabel(selected.rainAmount)}</Text></View>}
+          <View style={[styles.metricColumn, largeText && styles.fullWidthMetric]}><Text style={[styles.label, styles.metricLabel]}>{selected.rain !== null ? 'PRECIPITATION CHANCE' : 'PRECIPITATION'}</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.rainValue}>{rainReading(selected)}</Text></View>
+          {selected.rain !== null && selected.rainAmount !== null && <View style={[styles.metricColumn, largeText && styles.fullWidthMetric]}><Text style={[styles.label, styles.metricLabel]}>{weather.source === 'OpenWeatherMap' ? 'RAIN AMOUNT' : 'PRECIPITATION AMOUNT'}</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.rainValue}>{amountLabel(selected.rainAmount)}</Text></View>}
         </View>}
       </View>
       {!!hours.length && <>
@@ -108,7 +110,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
             const active = selected?.time === hour.time;
             const chartValue = amountChart ? hour.rainAmount : hour.rain;
             const chartText = chartValue === null ? '—' : amountChart ? amountLabel(chartValue) : probabilityLabel(chartValue);
-            return <Pressable key={hour.time} accessibilityRole="button" accessibilityLabel={`${period(hour)}, ${rainDescription(hour)}, ${Math.round(hour.temperature)} degrees`} accessibilityState={{ selected: active }} onPress={() => setSelectedTime(hour.time)} style={({ pressed }) => [surfaces.button, styles.hour, active && styles.activeHour, pressed && surfaces.pressed]}>
+            return <Pressable key={hour.time} accessibilityRole="button" accessibilityLabel={`${period(hour)}, ${rainDescription(hour)}, ${Math.round(hour.temperature)} degrees`} accessibilityState={{ selected: active }} onPress={() => setSelectedTime(hour.time)} style={({ pressed }) => [surfaces.button, styles.hour, { width: forecastCardWidth }, active && styles.activeHour, pressed && surfaces.pressed]}>
               <Text style={[styles.hourTime, active && styles.whiteText]}>{period(hour)}</Text>
               <View style={styles.barTrack}><View style={{ width: 24, height: Math.max(0, Math.min(100, (chartValue ?? 0) * (amountChart ? 20 : 1))) * 0.48, backgroundColor: active ? acid : blue }} /></View>
               <Text style={[styles.rain, active && styles.whiteText]}>{chartText}</Text><Text style={[styles.copy, active && styles.whiteText]}>{Math.round(hour.temperature)}°</Text>
@@ -181,6 +183,8 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
 
 const styles = StyleSheet.create({
   homePage: { paddingTop: 0 },
+  stackedControls: { flexDirection: 'column', alignItems: 'stretch' },
+  fullWidthMetric: { flexBasis: '100%', minWidth: 0 },
   homeMetric: { flex: 1, flexBasis: 140, minWidth: 140, gap: 4 },
   homeMetricLabel: { minHeight: 22 },
   todayScene: { borderBottomLeftRadius: 56, overflow: 'hidden', padding: layout.gutter, paddingBottom: 24 },
@@ -223,7 +227,7 @@ const styles = StyleSheet.create({
   homeCityButton: { borderColor: '#F4EBD380', backgroundColor: '#F4EBD314' },
   cityButtonText: { color: blue, fontSize: 16, lineHeight: 24, fontWeight: '600' }, disabledButton: { opacity: 0.5 },
   textButton: { minHeight: 44, justifyContent: 'center' }, link: { color: blue, fontSize: 16, lineHeight: 22 }, copy: { fontSize: 16, lineHeight: 24, color: '#4B5668' }, whiteText: { color: paper },
-  searchPanel: { borderRadius: layout.radius, gap: 16, padding: layout.panelPadding, marginBottom: 24, backgroundColor: softColors.surface }, sectionTitle: { fontFamily: posterFont, fontSize: 25, letterSpacing: -0.7, color: ink, ...posterTitle }, searchRow: { borderRadius: 10, overflow: 'hidden', flexDirection: 'row', borderWidth: 1, borderColor: softColors.border }, input: { flex: 1, padding: 13, fontSize: 16, color: ink, minWidth: 0 }, searchSubmit: { borderRadius: 0, backgroundColor: blue, minWidth: 64, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 12 }, result: { paddingVertical: 12, borderBottomWidth: 1, borderColor: '#CCD0C2', gap: 4 },
+  searchPanel: { borderRadius: layout.radius, gap: 16, padding: layout.panelPadding, marginBottom: 24, backgroundColor: softColors.surface }, sectionTitle: { fontFamily: posterFont, fontSize: 25, letterSpacing: -0.7, color: ink, ...posterTitle }, searchRow: { borderRadius: 10, overflow: 'hidden', flexDirection: 'row', borderWidth: 1, borderColor: softColors.border }, input: { flex: 1, padding: 13, fontSize: 16, color: ink, minWidth: 0 }, searchSubmit: { minHeight: 48, paddingVertical: 12, borderRadius: 0, backgroundColor: blue, minWidth: 64, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 12 }, result: { paddingVertical: 12, borderBottomWidth: 1, borderColor: '#CCD0C2', gap: 4 },
   hero: { marginHorizontal: -layout.gutter, backgroundColor: paper, overflow: 'hidden', borderWidth: 0, borderRadius: 0 }, row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }, heroLabel: { fontSize: 16, lineHeight: 22, color: paper, flexShrink: 1 }, headline: { fontSize: 47, lineHeight: 47, letterSpacing: -2.4, fontWeight: '600', color: ink, marginTop: 26 }, heroBottom: { marginTop: 24, marginBottom: 20 }, conditions: { alignItems: 'flex-end', gap: 6, paddingTop: 8 }, temperature: { flex: 1, minWidth: 0, textAlign: 'left', fontFamily: posterFont, fontSize: 104, lineHeight: 120, letterSpacing: -3, color: paper, fontWeight: '900', includeFontPadding: false }, condition: { lineHeight: 30, fontSize: 24, fontWeight: '600', color: paper, textAlign: 'right' }, feels: { lineHeight: 26, fontSize: 18, color: '#F7E7BA', textAlign: 'right' }, character: { alignItems: 'center' }, heroFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14, paddingHorizontal: 20, paddingVertical: 6, flexWrap: 'wrap' },
   cameraButton: { borderRadius: layout.radius, padding: layout.panelPadding, backgroundColor: '#F4D9B8', gap: 8, borderWidth: 0 }, cameraTitle: { ...posterTitle, fontSize: 26, lineHeight: 34, color: ink },
   error: { borderRadius: 10, borderWidth: 1, borderColor: '#AD451E', padding: 14, marginTop: 14 }, errorText: { color: '#8C3719', fontSize: 16, lineHeight: 22 },
