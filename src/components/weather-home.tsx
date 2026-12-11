@@ -78,8 +78,8 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
           </View>
         </View>
         {weather && <View style={styles.heroMetrics}>
-          <View style={styles.homeMetric}><Text style={[styles.label, styles.homeMetricLabel]}>WIND</Text><Text style={styles.metricValue}>{Math.round(weather.current.wind)} <Text style={styles.label}>km/h</Text></Text></View>
-          {nextForecast && <View style={styles.homeMetric}><Text style={[styles.label, styles.homeMetricLabel]}>PRECIPITATION</Text><Text style={styles.metricValue}>{rainReading(nextForecast)}</Text><Text style={styles.copy}>{period(nextForecast)}</Text></View>}
+          <View style={styles.homeMetric}><Text style={[styles.label, styles.homeMetricLabel]}>WIND</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.metricValue}>{Math.round(weather.current.wind)} <Text style={styles.label}>km/h</Text></Text></View>
+          {nextForecast && <View style={styles.homeMetric}><Text style={[styles.label, styles.homeMetricLabel]}>PRECIPITATION</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.metricValue}>{rainReading(nextForecast)}</Text><Text style={styles.copy}>{period(nextForecast)}</Text></View>}
         </View>}
         <View style={styles.heroFooter}><Text style={styles.todayFooterLabel}>{weather ? `${weather.current.daylight ? 'DAYLIGHT' : 'AFTER DARK'} IN ${city.name.toUpperCase()}` : 'CHECKING WEATHER'}</Text><Pressable accessibilityRole="button" disabled={loading} onPress={refresh} style={styles.refreshButton}><Text style={[styles.link, { color: blue }]}>{loading ? 'Updating…' : 'Refresh'}</Text></Pressable></View>
       </View>
@@ -96,8 +96,8 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
         <Text style={styles.windowCopy}>{selected ? `${Math.round(selected.wind)} km/h wind. ${Math.round(selected.temperature)}°C. ${selected.daylight ? 'Still daylight.' : 'After dark.'}` : 'Forecast unavailable.'}</Text>
         {selected && <Text style={styles.windowCopy}>{forecastExplanation(selected)[0]}</Text>}
         {selected && weather && <View style={styles.rainDetails}>
-          <View style={styles.metricColumn}><Text style={[styles.label, styles.metricLabel]}>{selected.rain !== null ? 'PRECIPITATION CHANCE' : 'PRECIPITATION'}</Text><Text style={styles.rainValue}>{rainReading(selected)}</Text></View>
-          {selected.rain !== null && selected.rainAmount !== null && <View style={styles.metricColumn}><Text style={[styles.label, styles.metricLabel]}>{weather.source === 'OpenWeatherMap' ? 'RAIN AMOUNT' : 'PRECIPITATION AMOUNT'}</Text><Text style={styles.rainValue}>{amountLabel(selected.rainAmount)}</Text></View>}
+          <View style={styles.metricColumn}><Text style={[styles.label, styles.metricLabel]}>{selected.rain !== null ? 'PRECIPITATION CHANCE' : 'PRECIPITATION'}</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.rainValue}>{rainReading(selected)}</Text></View>
+          {selected.rain !== null && selected.rainAmount !== null && <View style={styles.metricColumn}><Text style={[styles.label, styles.metricLabel]}>{weather.source === 'OpenWeatherMap' ? 'RAIN AMOUNT' : 'PRECIPITATION AMOUNT'}</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.rainValue}>{amountLabel(selected.rainAmount)}</Text></View>}
         </View>}
       </View>
       {!!hours.length && <>
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
   cityTitle: { fontSize: 44, lineHeight: 52, fontWeight: '900', textTransform: 'uppercase', color: paper, textAlign: 'left', letterSpacing: -1, paddingTop: 16, flexShrink: 1 },
   sunsetColumn: { alignItems: 'flex-end' },
   metricLabel: { minHeight: 44, lineHeight: 22 },
-  metricColumn: { flexGrow: 1, flexBasis: 130, minWidth: 0, gap: 4, justifyContent: 'space-between' },
+  metricColumn: { flex: 1, flexBasis: 130, minWidth: 130, gap: 4 },
   dayIllustration: { height: 100, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden', marginBottom: 10 },
   dayArc: { position: 'absolute', top: 10, width: 180, height: 180, borderRadius: 90, borderWidth: 1, borderColor: '#A88635' },
   daySun: { width: 78, height: 78, borderRadius: 39, backgroundColor: '#F6C749', backgroundImage: 'linear-gradient(135deg, #FFF2B1, #D7982F)', marginBottom: -16 },
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   refreshButton: { marginLeft: 'auto', minHeight: 44, minWidth: 64, alignItems: 'flex-end', justifyContent: 'center' },
   dayTrack: { borderRadius: 6, height: 10, backgroundColor: '#E9E3D4', overflow: 'hidden' },
   dayFill: { height: '100%', backgroundColor: '#836326' },
-  heroMetrics: { flexDirection: 'row', alignItems: 'flex-start', gap: layout.gap, marginHorizontal: layout.gutter, marginTop: 24, marginBottom: 12, padding: layout.panelPadding, borderRadius: layout.radius, backgroundColor: softColors.surface }, metricValue: { color: blue, fontSize: 26, lineHeight: 34, fontWeight: '600', fontVariant: ['tabular-nums'], marginTop: 4 }, rainDetails: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 8 }, rainValue: { color: blue, fontSize: 40, lineHeight: 48, fontWeight: '600', fontVariant: ['tabular-nums'], marginTop: 4 }, breakSpacing: { marginTop: 28 },
+  heroMetrics: { flexDirection: 'row', alignItems: 'flex-start', gap: layout.gap, marginHorizontal: layout.gutter, marginTop: 24, marginBottom: 12, padding: layout.panelPadding, borderRadius: layout.radius, backgroundColor: softColors.surface }, metricValue: { color: blue, fontSize: 26, lineHeight: 34, fontWeight: '600', fontVariant: ['tabular-nums'], marginTop: 4 }, rainDetails: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 8 }, rainValue: { color: blue, fontSize: 32, lineHeight: 40, fontWeight: '600', fontVariant: ['tabular-nums'], marginTop: 4 }, breakSpacing: { marginTop: 28 },
   safe: { flex: 1, backgroundColor: paper }, page: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: layout.gutter, paddingTop: 8, paddingBottom: 32 },
   masthead: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 2, borderColor: ink, paddingTop: 9 }, label: { fontSize: 16, lineHeight: 22, letterSpacing: 0.2, color: ink, fontWeight: '500' },
   wordmark: { fontFamily: posterFont, fontSize: 88, lineHeight: 100, fontWeight: '900', letterSpacing: -1, color: blue, width: '100%', textAlign: 'center' },
