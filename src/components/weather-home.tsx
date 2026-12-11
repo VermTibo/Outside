@@ -179,8 +179,8 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
 
 const styles = StyleSheet.create({
   homePage: { paddingTop: 0 },
-  homeMetric: { flex: 1, minWidth: 0, gap: 4 },
-  homeMetricLabel: { minHeight: 44 },
+  homeMetric: { flex: 1, flexBasis: 140, minWidth: 140, gap: 4 },
+  homeMetricLabel: { minHeight: 22 },
   todayScene: { borderBottomLeftRadius: 56, overflow: 'hidden', padding: layout.gutter, paddingBottom: 24 },
   todayShade: { ...StyleSheet.absoluteFill, backgroundColor: '#111D3B70', backgroundImage: 'linear-gradient(180deg, #111D3B55, #111D3B00 45%, #111D3B70)' },
   todayFocalRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   refreshButton: { marginLeft: 'auto', minHeight: 44, minWidth: 64, alignItems: 'flex-end', justifyContent: 'center' },
   dayTrack: { borderRadius: 6, height: 10, backgroundColor: '#E9E3D4', overflow: 'hidden' },
   dayFill: { height: '100%', backgroundColor: '#836326' },
-  heroMetrics: { flexDirection: 'row', alignItems: 'flex-start', gap: layout.gap, marginHorizontal: layout.gutter, marginTop: 24, marginBottom: 12, padding: layout.panelPadding, borderRadius: layout.radius, backgroundColor: softColors.surface }, metricValue: { color: blue, fontSize: 26, lineHeight: 34, fontWeight: '600', fontVariant: ['tabular-nums'], marginTop: 4 }, rainDetails: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 8 }, rainValue: { color: blue, fontSize: 32, lineHeight: 40, fontWeight: '600', fontVariant: ['tabular-nums'], marginTop: 4 }, breakSpacing: { marginTop: 28 },
+  heroMetrics: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: layout.gap, marginHorizontal: layout.gutter, marginTop: 24, marginBottom: 12, padding: layout.panelPadding, borderRadius: layout.radius, backgroundColor: softColors.surface }, metricValue: { color: blue, fontSize: 26, lineHeight: 34, fontWeight: '600', fontVariant: ['tabular-nums'], marginTop: 4 }, rainDetails: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 8 }, rainValue: { color: blue, fontSize: 32, lineHeight: 40, fontWeight: '600', fontVariant: ['tabular-nums'], marginTop: 4 }, breakSpacing: { marginTop: 28 },
   safe: { flex: 1, backgroundColor: paper }, page: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: layout.gutter, paddingTop: 8, paddingBottom: 32 },
   masthead: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 2, borderColor: ink, paddingTop: 9 }, label: { fontSize: 16, lineHeight: 22, letterSpacing: 0.2, color: ink, fontWeight: '500' },
   wordmark: { fontFamily: posterFont, fontSize: 88, lineHeight: 100, fontWeight: '900', letterSpacing: -1, color: blue, width: '100%', textAlign: 'center' },
