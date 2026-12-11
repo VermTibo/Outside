@@ -148,10 +148,6 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       <View style={styles.sunnyPoster}>
         <WeatherBackdrop code={weather?.current.code} daylight={weather?.current.daylight} />
         <View pointerEvents="none" style={styles.sunnyShade} />
-        <View style={styles.sunnyPosterHeading}>
-          <Text style={styles.sunnyKicker}>Sunny</Text>
-          <Text style={styles.sunnyLevel}>Level {level}</Text>
-        </View>
         <View style={styles.sunnyStage}>
           <View style={styles.sunnyCharacter}><FocusSun level={level} size={260} /></View>
         </View>
@@ -196,9 +192,6 @@ const styles = StyleSheet.create({
   todayFooterLabel: { color: ink, fontSize: 16, lineHeight: 22, flexShrink: 1 },
   sunnyPoster: { borderBottomLeftRadius: 12, borderBottomRightRadius: 12, marginHorizontal: -layout.gutter, backgroundColor: blue, overflow: 'hidden', padding: layout.gutter, paddingBottom: 32, gap: 16 },
   sunnyShade: { ...StyleSheet.absoluteFill, backgroundColor: '#111D3B26', backgroundImage: 'linear-gradient(180deg, #111D3B66 0%, #111D3B00 32%, #111D3BBF 100%)' },
-  sunnyPosterHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 20 },
-  sunnyKicker: { flex: 1, color: paper, fontSize: 20, lineHeight: 28, fontWeight: '600' },
-  sunnyLevel: { color: paper, fontSize: 18, lineHeight: 26, fontWeight: '600', fontVariant: ['tabular-nums'] },
   sunnyStage: { height: 320, alignItems: 'center', justifyContent: 'center' },
   sunnyCharacter: { alignItems: 'center', justifyContent: 'center' },
   sunnyHint: { color: paper, fontSize: 16, lineHeight: 24, textAlign: 'center', alignSelf: 'center', maxWidth: 440 },
