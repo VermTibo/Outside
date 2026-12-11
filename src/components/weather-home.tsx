@@ -24,6 +24,8 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
   const { displayTimezone, restored, heroWidth, setHeroWidth, showSources, setShowSources, automaticLocation, city, weather, loading, error, query, results, searching, searchMessage, showSearch, setShowSearch, selectedTime, setSelectedTime, clock, updateQuery, deviceLocation, useCurrentLocation, refresh, chooseCity, search, hours, best, selected, time, stale, level, nextForecast, today, completedActivities, daylightProgress, daylightCaption, amountChart, period, photoDay } = useWeather();
   const { height } = useWindowDimensions();
   const homeSunnySize = Math.max(200, Math.min(290, heroWidth - 80, height * 0.33));
+  const longestCityWord = Math.max(1, ...city.name.trim().split(/\s+/).map(word => word.length));
+  const cityFontSize = Math.max(24, Math.min(44, (heroWidth - layout.gutter * 2) / (longestCityWord * 0.76)));
   const isHome = page === 'today';
   const insets = useSafeAreaInsets();
   const sceneHeight = useRef(Infinity);
@@ -67,7 +69,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
           <View pointerEvents="none" style={styles.todayShade} />
           {locationControls}
           <View style={styles.weatherHeading}><Text style={styles.heroLabel}>{weather?.observed === false ? 'Forecast' : 'Current weather'}</Text><Text style={[styles.heroLabel, styles.alignRight]}>{loading ? 'Updating…' : weather ? `${weather.observed ? 'Observed' : 'Forecast'} ${time(weather.current.time)}` : 'Unavailable'}</Text></View>
-          <Text accessibilityRole="header" adjustsFontSizeToFit minimumFontScale={0.5} numberOfLines={2} style={styles.cityTitle}>{city.name}</Text>
+          <Text accessibilityRole="header" adjustsFontSizeToFit minimumFontScale={0.5} numberOfLines={2} style={[styles.cityTitle, { fontSize: cityFontSize, lineHeight: cityFontSize * 1.2 }]}>{city.name}</Text>
           <View style={styles.todayFocalRow}>
             <Text adjustsFontSizeToFit minimumFontScale={0.65} numberOfLines={1} style={styles.temperature}>{weather ? Math.round(weather.current.temperature) : '—'}°</Text>
           </View>
