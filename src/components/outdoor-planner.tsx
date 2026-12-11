@@ -36,7 +36,10 @@ export function OutdoorPlanner() {
     </View>
     <View style={styles.ticket} accessibilityLiveRegion="polite">
       <Text style={styles.eyebrow}>{best ? (order === 'Soonest' ? 'FIRST MATCH · ' : 'BEST MATCH · ') + activity.toUpperCase() : 'OUTDOOR OUTLOOK'}</Text>
-      <Text style={styles.time}>{best ? windowLabel(choice) : loading ? 'Checking the sky…' : stale ? 'Time for a refresh' : !weather ? 'Waiting for weather' : 'No clear window yet'}</Text>
+      {best ? <View>
+        <Text style={styles.copy}>{windowLabel(choice).split(' · ')[0]}</Text>
+        <Text style={styles.time}>{windowLabel(choice).split(' · ').slice(1).join(' · ')}</Text>
+      </View> : <Text style={styles.time}>{loading ? 'Checking the sky…' : stale ? 'Time for a refresh' : !weather ? 'Waiting for weather' : 'No clear window yet'}</Text>}
       {best ? <>
         <Text style={styles.copy}>{condition(best.code)} · daylight at the forecast point.</Text>
         {outing && <>
@@ -58,7 +61,7 @@ export function OutdoorPlanner() {
       {outing && <Text style={styles.copy}>The suggested departure is a convenient time inside the forecast period, not a minute-by-minute prediction.</Text>}
     </View></Disclosure>}
     {best && <Disclosure title="Before you go"><View style={styles.checklist}>{packingAdvice(best, activity).map((tip) => <View key={tip} style={styles.tip}><Text style={[styles.copy, styles.tipText]}>{tip}</Text></View>)}</View></Disclosure>}
-    {best && windows.length > 1 && <Disclosure title="Other good windows"><View style={styles.checklist}>{windows.slice(1, 3).map((window) => <Pressable key={window.hour.time} accessibilityRole="button" onPress={() => { setSelectedTime(window.hour.time); router.navigate('/forecast'); }} style={styles.alternative}><Text style={styles.alternativeTime}>{windowLabel(window)}</Text><Text style={styles.copy}>{Math.round(window.hour.temperature)}°C · {rainReading(window.hour)} · {Math.round(window.hour.wind)} km/h</Text></Pressable>)}</View></Disclosure>}
+    {best && windows.length > 1 && <Disclosure title="Other good windows"><View style={styles.checklist}>{windows.slice(1, 3).map((window) => <Pressable key={window.hour.time} accessibilityRole="button" onPress={() => { setSelectedTime(window.hour.time); router.navigate('/forecast'); }} style={styles.alternative}><Text style={styles.copy}>{windowLabel(window).split(' · ')[0]}</Text><Text style={styles.alternativeTime}>{windowLabel(window).split(' · ').slice(1).join(' · ')}</Text><Text style={styles.copy}>{Math.round(window.hour.temperature)}°C · {rainReading(window.hour)} · {Math.round(window.hour.wind)} km/h</Text></Pressable>)}</View></Disclosure>}
     <Disclosure title="How the planner works"><Text style={styles.copy}>We compare daylight, rain, temperature and wind. Best weather favours lower precipitation, lighter wind and temperatures nearer 18°C; Soonest picks the first matching window. Each window has room for your whole outing.</Text></Disclosure>
     <Text style={styles.note}>{weather ? `Times in ${timezoneLabel(displayTimezone)}. ` : ''}Suggestions use forecast periods, not exact departure times. Weather can change; check conditions before leaving.</Text>
   </View>;
