@@ -15,6 +15,7 @@ import { type ComponentRef, useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CharacterProgress } from '@/components/character-progress';
+import { weatherOutfit } from '@/lib/sunny';
 import { FocusSun } from '@/components/focus-sun';
 import { EveningReflection } from '@/components/evening-reflection';
 import { SkyQuiz } from '@/components/sky-quiz';
@@ -95,7 +96,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
           <View style={styles.todayFocalRow}>
             <Text accessibilityLabel={weather ? `${Math.round(weather.current.temperature)} degrees Celsius` : 'Temperature unavailable'} adjustsFontSizeToFit minimumFontScale={0.65} numberOfLines={1} style={styles.temperature}>{weather ? Math.round(weather.current.temperature) : '—'}°</Text>
           </View>
-          <View onLayout={({ nativeEvent }) => setHomeCloudTop(nativeEvent.layout.y + 16)} style={styles.todayCharacter}><FocusSun level={level} size={homeSunnySize} /></View>
+          <View onLayout={({ nativeEvent }) => setHomeCloudTop(nativeEvent.layout.y + 16)} style={styles.todayCharacter}><FocusSun outfit={weatherOutfit(weather?.current)} level={level} size={homeSunnySize} /></View>
           <View style={styles.conditions}>
             <Text style={styles.condition}>{weather ? condition(weather.current.code) : loading ? 'Reading the sky…' : 'No reading yet'}</Text>
             {weather?.current.feels != null && <Text style={styles.feels}>Feels like {Math.round(weather.current.feels)}°C</Text>}
@@ -174,7 +175,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
         <WeatherBackdrop code={weather?.current.code} daylight={weather?.current.daylight} />
         <View pointerEvents="none" style={styles.sunnyShade} />
         <View style={styles.sunnyStage}>
-          <View style={styles.sunnyCharacter}><FocusSun level={level} size={260} /></View>
+          <View style={styles.sunnyCharacter}><FocusSun outfit={weatherOutfit(weather?.current)} level={level} size={260} /></View>
         </View>
         <Text style={styles.sunnyHint}>Tap to say hello. Rub gently for a smile.</Text>
       </View>

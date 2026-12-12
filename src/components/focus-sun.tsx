@@ -11,7 +11,8 @@ const timing = (value: Animated.Value, toValue: number, duration: number) => Ani
 const accents = ['#365B77', '#577363', '#84657D', '#407D87'];
 
 /** One coordinate system keeps the hat, cape and shoes attached during every gesture. */
-export function FocusSun({ level: suppliedLevel = 0, size = 200 }: { level?: number; size?: number }) {
+export function FocusSun({ level: suppliedLevel = 0, size = 200, outfit = 'plain' }: { level?: number; size?: number; outfit?: 'plain' | 'scarf' | 'sunglasses' | 'raincoat' }) {
+  const coat = outfit === 'raincoat';
   const displaySize = Number.isFinite(size) ? Math.max(120, Math.min(400, size)) : 200;
   const level = Number.isFinite(suppliedLevel) ? Math.max(0, Math.floor(suppliedLevel)) : 0;
   const accent = accents[Math.max(0, level - 6) % accents.length];
@@ -157,7 +158,7 @@ export function FocusSun({ level: suppliedLevel = 0, size = 200 }: { level?: num
   const keyframes = [0, 1, 2, 3, 4];
   const delight = reaction.interpolate({ inputRange: keyframes, outputRange: [0, 0.25, 1, 0.6, 0] });
   const lift = reaction.interpolate({ inputRange: keyframes, outputRange: [0, 7, -24, 3, 0] });
-  return <View {...rubResponder.panHandlers}><Pressable accessibilityRole="button" accessibilityLabel={`Sunny, level ${level}`} accessibilityHint={reduceMotion ? 'Activate for a smile' : 'Activate to say hello, or use the Pet Sunny action for a smile'} accessibilityActions={[{ name: 'pet', label: 'Pet Sunny' }]} onAccessibilityAction={({ nativeEvent }) => { if (nativeEvent.actionName === 'pet') petSunny(); }} onPress={sayHello} style={[styles.scene, { width: displaySize, height: displaySize * 1.2 }]}>
+  return <View {...rubResponder.panHandlers}><Pressable accessibilityRole="button" accessibilityLabel={`Sunny, level ${level}${outfit === 'plain' ? '' : ', wearing ' + outfit}`} accessibilityHint={reduceMotion ? 'Activate for a smile' : 'Activate to say hello, or use the Pet Sunny action for a smile'} accessibilityActions={[{ name: 'pet', label: 'Pet Sunny' }]} onAccessibilityAction={({ nativeEvent }) => { if (nativeEvent.actionName === 'pet') petSunny(); }} onPress={sayHello} style={[styles.scene, { width: displaySize, height: displaySize * 1.2 }]}>
     {({ pressed }) => <View style={[styles.drawing, { transform: [{ scale: displaySize / 200 }] }]}>
       <Animated.View pointerEvents="none" style={[styles.ground, { opacity: breathe.interpolate({ inputRange: [0, 1], outputRange: [0.17, 0.12] }), transform: [{ scaleX: reaction.interpolate({ inputRange: keyframes, outputRange: [1, 1.08, 0.6, 1.1, 1] }) }] }]} />
       <Animated.View pointerEvents="none" style={[styles.rubHalo, { opacity: rubGlow, transform: [{ scale: rubGlow.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1.15] }) }] }]} />
@@ -178,8 +179,8 @@ export function FocusSun({ level: suppliedLevel = 0, size = 200 }: { level?: num
           <View style={styles.sock} />
           {level >= 3 ? <View style={[styles.shoe, side === 1 && styles.rightShoe]}><View style={styles.shoeUpper} /><View style={styles.shoeSeam} /></View> : <View style={styles.bareFoot} />}
         </Animated.View>)}
-        <View style={[styles.torso, { backgroundColor: level >= 6 ? accent : '#E9AE3C' }]}>
-          {level >= 6 && <View style={styles.outfit}><View style={styles.outfitStripe} /><View style={styles.outfitStripe} /><View style={styles.outfitButton} /></View>}
+        <View style={[styles.torso, { backgroundColor: coat ? '#137D85' : level >= 6 ? accent : '#E9AE3C' }]}>
+          {coat ? <View style={styles.zip}><View style={styles.pull} /></View> : level >= 6 && <View style={styles.outfit}><View style={styles.outfitStripe} /><View style={styles.outfitStripe} /><View style={styles.outfitButton} /></View>}
         </View>
         {[0, 1].map(side => <Animated.View key={side} style={[styles.arm, { left: side ? 118 : 56, zIndex: side ? 6 : 3, transform: [{ rotate: side ? Animated.add(greet, delight).interpolate({ inputRange: [0, 1, 2], outputRange: ['-25deg', '-135deg', '-150deg'] }) : breathe.interpolate({ inputRange: [0, 1], outputRange: ['22deg', '34deg'] }) }] }]}><View style={styles.hand} /></Animated.View>)}
         <Animated.View style={[styles.headGroup, { transform: [{ rotate: Animated.multiply(look, rubGlow.interpolate({ inputRange: [0, 1], outputRange: [1, 0] })).interpolate({ inputRange: [-1, 0, 1], outputRange: ['-5deg', '0deg', '5deg'] }) }] }]}>
@@ -200,9 +201,14 @@ export function FocusSun({ level: suppliedLevel = 0, size = 200 }: { level?: num
               <Animated.View style={[styles.rubCheeks, { opacity: happyFace ? 1 : rubGlow }]}><View style={styles.rubBlush} /><View style={styles.rubBlush} /></Animated.View>
               <View style={styles.nose} />
               <Animated.View style={[styles.smile, { transform: [{ scaleX: pressed || happyFace ? 1.3 : rubGlow.interpolate({ inputRange: [0, 1], outputRange: [1, 1.3] }) }, { scaleY: reaction.interpolate({ inputRange: keyframes, outputRange: [1, 1, 1.4, 1.1, 1] }) }] }]} />
+              {outfit === 'sunglasses' && !happyFace && <Animated.View style={[styles.glasses, { opacity: rubGlow.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' }) }]}>
+                <View style={styles.bridge} />{[0, 1].map(side => <View key={side} style={styles.lens}><View style={styles.glint} /></View>)}
+              </Animated.View>}
               {level >= 2 && <View style={styles.cheeks}><View style={styles.cheek} /><View style={styles.cheek} /></View>}
             </Animated.View>
           </View>
+          {outfit === 'scarf' && <View style={styles.scarf}><View style={styles.tail} /></View>}
+          {coat && <View style={styles.collar} />}
           {level >= 4 && <View style={styles.hat}><View style={[styles.hatCrown, { backgroundColor: accent }]}><View style={styles.hatStitch} /></View><View style={[styles.hatBrim, { backgroundColor: accent }]} /><View style={styles.hatPin} /></View>}
         </Animated.View>
       </Animated.View>
@@ -230,6 +236,15 @@ const styles = StyleSheet.create({
   head: { zIndex: 1, position: 'absolute', top: 20, left: 34, width: 112, height: 112, borderTopLeftRadius: 51, borderTopRightRadius: 51, borderBottomLeftRadius: 43, borderBottomRightRadius: 43, backgroundColor: '#F1B43E', overflow: 'hidden', boxShadow: '0px 4px 0px #C68B3266' },
   lightSide: { zIndex: 0, position: 'absolute', left: -12, top: -10, width: 119, height: 116, borderRadius: 53, backgroundColor: '#FFD972', backgroundImage: 'radial-gradient(circle at 35% 24%, #FFEBA4, #FFD56A 72%)' },
   foreheadShine: { zIndex: 1, position: 'absolute', top: 13, left: 21, width: 24, height: 6, borderRadius: 5, backgroundColor: '#FFF0B6', transform: [{ rotate: '-22deg' }] },
+  zip: { alignSelf: 'center', marginTop: 16, width: 2, height: 26, backgroundColor: '#B3E8D9' },
+  pull: { marginLeft: -2, marginTop: 6, width: 6, height: 7, borderRadius: 2, backgroundColor: '#FFE193' },
+  collar: { position: 'absolute', zIndex: 2, top: 123, left: 58, width: 64, height: 11, borderRadius: 7, backgroundColor: '#269E9B' },
+  scarf: { position: 'absolute', zIndex: 2, top: 123, left: 56, width: 68, height: 12, borderRadius: 8, backgroundColor: '#CE4934' },
+  tail: { marginLeft: 10, marginTop: 6, width: 13, height: 23, borderRadius: 4, backgroundColor: '#E85B40', borderBottomWidth: 4, borderColor: '#FFE3A0', transform: [{rotate: '18deg'}] },
+  glasses: { position: 'absolute', top: -1, flexDirection: 'row', gap: 7 },
+  lens: { width: 29, height: 19, backgroundColor: '#233750', borderRadius: 5, borderBottomLeftRadius: 12, borderBottomRightRadius: 12 },
+  bridge: { position: 'absolute', top: 3, width: 65, height: 3, backgroundColor: '#233750' },
+  glint: { marginLeft: 5, marginTop: 4, width: 9, height: 3, borderRadius: 2, backgroundColor: '#8BB3C4', transform: [{ rotate: '-22deg' }] },
   face: { zIndex: 2, position: 'absolute', top: 36, left: 17, width: 78, height: 57, alignItems: 'center' },
   eyes: { flexDirection: 'row', gap: 28 },
   eye: { width: 8, height: 16, borderRadius: 5, backgroundColor: '#263A47' },
