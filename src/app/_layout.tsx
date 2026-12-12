@@ -1,3 +1,4 @@
+import { ClearSignedOutWidget } from '@/components/widget-sync';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { AuthProvider, useAuth } from '@/components/auth-provider';
 import { SupabaseLifecycle } from '@/components/supabase-lifecycle';
@@ -19,5 +20,5 @@ function Routes() {
   </View>;
 }
 export default function RootLayout() {
-  return <AuthProvider><SupabaseLifecycle /><StatusBar style="dark" /><Routes /></AuthProvider>;
+  return <AuthProvider><ClearSignedOutWidget /><SupabaseLifecycle /><StatusBar style="dark" /><Routes /></AuthProvider>;
 }
