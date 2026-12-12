@@ -35,7 +35,7 @@ export default function ProfileScreen() {
           <View style={[styles.stat, fontScale > 1.3 && styles.fullWidthStat]}><Text style={styles.label}>Sunny’s level</Text><Text style={styles.value}>{ready ? level : '—'}</Text></View>
           <View style={[styles.stat, fontScale > 1.3 && styles.fullWidthStat]}><Text style={styles.label}>Total XP</Text><Text style={styles.value}>{ready ? xp : '—'}</Text></View>
         </View>
-        <View accessible accessibilityRole="progressbar" accessibilityLabel="Progress to Sunny’s next level" accessibilityValue={{ min: 0, max: XP_PER_LEVEL, now: progress }} style={styles.track}><View style={[styles.fill, { width: `${progress / XP_PER_LEVEL * 100}%` }]} /></View>
+        {ready && <View accessible accessibilityRole="progressbar" accessibilityLabel="Progress to Sunny’s next level" accessibilityValue={{ min: 0, max: XP_PER_LEVEL, now: progress, text: `${XP_PER_LEVEL - progress} XP to level ${level + 1}` }} style={styles.track}><View style={[styles.fill, { width: `${progress / XP_PER_LEVEL * 100}%` }]} /></View>}
         <Text style={styles.copy}>{ready ? `${XP_PER_LEVEL - progress} XP to level ${level + 1}` : 'Loading progress…'}</Text>
         <Pressable accessibilityRole="button" onPress={() => router.navigate('/sunny')} style={styles.sunnyButton}><Text style={styles.sunnyButtonText}>Visit Sunny</Text></Pressable>
         <ProgressSyncStatus />

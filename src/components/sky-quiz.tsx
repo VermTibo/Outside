@@ -28,7 +28,7 @@ export function SkyQuiz() {
   return <View style={[surfaces.card, styles.card]}>
     <View style={styles.heading}><Text style={styles.label}>DAILY SKY QUIZ</Text><Text style={[styles.label, { textAlign: 'right' }]}>{completed ? 'COMPLETED' : `+${XP_REWARDS.quiz} XP`}</Text></View>
     <Text style={styles.question}>{question.question}</Text>
-    {completed ? <Text accessibilityLiveRegion="polite" style={styles.explanation}>{question.explanation} Next quiz tomorrow.</Text> : question.choices.map((choice, index) => <Pressable key={choice} accessibilityRole="button" disabled={!ready} onPress={() => answer(index)} style={({ pressed }) => [surfaces.button, styles.answer, pressed && surfaces.pressed]}><Text style={styles.answerText}>{choice}</Text></Pressable>)}
+    {completed ? <Text accessibilityLiveRegion="polite" style={styles.explanation}>{question.explanation} Next quiz tomorrow.</Text> : question.choices.map((choice, index) => <Pressable key={choice} accessibilityRole="button" disabled={!ready} accessibilityState={{ disabled: !ready }} onPress={() => answer(index)} style={({ pressed }) => [surfaces.button, styles.answer, pressed && surfaces.pressed]}><Text style={styles.answerText}>{choice}</Text></Pressable>)}
     {!!feedback && <Text accessibilityLiveRegion="polite" style={styles.explanation}>{feedback}</Text>}
   </View>;
 }

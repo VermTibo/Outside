@@ -6,7 +6,7 @@ import { layout, softColors } from '@/constants/surfaces';
 export function Disclosure({ title, children }: { title: string; children: ReactNode }) {
   const [expanded, setExpanded] = useState(false);
   return <View style={styles.section}>
-    <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpanded(value => !value)} style={styles.heading}>
+    <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ expanded }} onPress={() => setExpanded(value => !value)} style={styles.heading}>
       <Text style={styles.title}>{title}</Text><Text accessible={false} style={styles.toggle}>{expanded ? '−' : '+'}</Text>
     </Pressable>
     <View style={[styles.content, !expanded && styles.hidden]} accessibilityElementsHidden={!expanded} importantForAccessibility={expanded ? 'auto' : 'no-hide-descendants'}>{children}</View>

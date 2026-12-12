@@ -46,7 +46,7 @@ function cameraHarness(validate) {
   render(); nodes(tree).find(node => node.type === 'Camera').props.onCameraReady(); render();
   return {
     render, awards, requests, get pictures() { return pictures; },
-    capture() { nodes(tree).find(node => node.props?.accessibilityLabel === 'Take photo and validate sky').props.onPress(); },
+    capture() { nodes(tree).find(node => ['Take photo and verify sky', 'Retry sky verification'].includes(node.props?.accessibilityLabel)).props.onPress(); },
     close() { nodes(tree).find(node => node.props?.accessibilityLabel === 'Back to weather').props.onPress(); },
     get closed() { return closed; },
     text() { return JSON.stringify(tree); },

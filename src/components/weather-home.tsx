@@ -44,18 +44,18 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       {!isHome && <OutsideMasthead title={page === 'forecast' ? 'FORECAST' : page === 'plan' ? 'PLAN' : 'SUNNY'} />}
       {page !== 'sunny' && <View style={[styles.locationRow, !isHome && styles.pageLocationRow, !isHome && largeText && styles.stackedControls]}>
         {!isHome && <Text style={[styles.pageCity, largeText && styles.naturalField]}>{city.name}</Text>}
-        <Pressable accessibilityRole="button" accessibilityLabel="Change forecast city" disabled={!restored} accessibilityState={{ expanded: showSearch, disabled: !restored }} onPress={() => setShowSearch(!showSearch)} style={({ pressed }) => [styles.cityButton, isHome && styles.homeCityButton, pressed && surfaces.pressed, !restored && styles.disabledButton]}><Text style={[styles.cityButtonText, isHome && styles.whiteText]}>{showSearch ? 'Close search' : 'Change city'}</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={showSearch ? 'Close city search' : 'Change forecast city'} disabled={!restored} accessibilityState={{ expanded: showSearch, disabled: !restored }} onPress={() => setShowSearch(!showSearch)} style={({ pressed }) => [styles.cityButton, isHome && styles.homeCityButton, pressed && surfaces.pressed, !restored && styles.disabledButton]}><Text style={[styles.cityButtonText, isHome && styles.whiteText]}>{showSearch ? 'Close search' : 'Change city'}</Text></Pressable>
       </View>}
       {page !== 'sunny' && automaticLocation && (deviceLocation.locating || deviceLocation.message || (showSearch && deviceLocation.city)) && <View accessibilityLiveRegion="polite" style={styles.locationStatus}>
         <Text style={styles.statusCopy}>{deviceLocation.locating ? 'Finding your location…' : deviceLocation.message || (deviceLocation.city ? 'Using your current location' : '')}</Text>
         {!!deviceLocation.message && <Pressable accessibilityRole="button" onPress={deviceLocation.retry} style={styles.textButton}><Text style={styles.link}>Retry location</Text></Pressable>}
       </View>}
       {page !== 'sunny' && showSearch && <View style={styles.searchPanel}>
-        <Pressable accessibilityRole="button" disabled={automaticLocation && deviceLocation.locating} onPress={useCurrentLocation} style={styles.textButton}><Text style={styles.link}>{automaticLocation && deviceLocation.locating ? 'Finding your location…' : 'Use my current location'}</Text></Pressable>
+        <Pressable accessibilityRole="button" disabled={automaticLocation && deviceLocation.locating} accessibilityState={{ disabled: automaticLocation && deviceLocation.locating, busy: automaticLocation && deviceLocation.locating }} onPress={useCurrentLocation} style={styles.textButton}><Text style={styles.link}>{automaticLocation && deviceLocation.locating ? 'Finding your location…' : 'Use my current location'}</Text></Pressable>
         <Text style={styles.sectionTitle}>Where are you heading?</Text>
         <View style={[styles.searchRow, largeText && styles.stackedControls]}>
           <TextInput autoFocus style={[styles.input, largeText && styles.naturalField]} value={query} onChangeText={updateQuery} placeholder="City or town" placeholderTextColor="#586475" accessibilityLabel="City or town" autoCorrect={false} returnKeyType="search" onSubmitEditing={() => void search()} />
-          <Pressable accessibilityRole="button" accessibilityLabel="Search cities" style={({ pressed }) => [surfaces.button, styles.searchSubmit, pressed && surfaces.pressed]} onPress={() => void search()}>{searching ? <ActivityIndicator color={paper} /> : <Text style={styles.whiteText}>Find</Text>}</Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Search cities" accessibilityState={{ busy: searching }} style={({ pressed }) => [surfaces.button, styles.searchSubmit, pressed && surfaces.pressed]} onPress={() => void search()}>{searching ? <ActivityIndicator color={paper} /> : <Text style={styles.whiteText}>Find</Text>}</Pressable>
         </View>
         {!!searchMessage && <Text accessibilityLiveRegion="polite" style={styles.copy}>{searchMessage}</Text>}
         {results.map((result) => <Pressable accessibilityRole="button" key={result.id} onPress={() => chooseCity(result)} style={styles.result}><Text style={styles.location}>{result.name}</Text><Text style={styles.copy}>{[result.region, result.country].filter(Boolean).join(', ')}</Text></Pressable>)}
@@ -76,7 +76,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
           <View style={styles.weatherHeading}><Text style={styles.heroLabel}>{weather?.observed === false ? 'Forecast' : 'Current weather'}</Text><Text style={[styles.heroLabel, styles.alignRight]}>{loading ? 'Updating…' : weather ? `${weather.observed ? 'Observed' : 'Forecast'} ${time(weather.current.time)}` : 'Unavailable'}</Text></View>
           <Text accessibilityRole="header" adjustsFontSizeToFit={!largeText} minimumFontScale={0.5} numberOfLines={largeText ? undefined : 2} style={[styles.cityTitle, { fontSize: cityFontSize, lineHeight: cityFontSize * 1.2 }]}>{city.name}</Text>
           <View style={styles.todayFocalRow}>
-            <Text adjustsFontSizeToFit minimumFontScale={0.65} numberOfLines={1} style={styles.temperature}>{weather ? Math.round(weather.current.temperature) : '—'}°</Text>
+            <Text accessibilityLabel={weather ? `${Math.round(weather.current.temperature)} degrees Celsius` : 'Temperature unavailable'} adjustsFontSizeToFit minimumFontScale={0.65} numberOfLines={1} style={styles.temperature}>{weather ? Math.round(weather.current.temperature) : '—'}°</Text>
           </View>
           <View onLayout={({ nativeEvent }) => setHomeCloudTop(nativeEvent.layout.y + 16)} style={styles.todayCharacter}><FocusSun level={level} size={homeSunnySize} /></View>
           <View style={styles.conditions}>
@@ -88,7 +88,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
           <View style={[styles.homeMetric, largeText && styles.fullWidthMetric]}><Text style={[styles.label, styles.homeMetricLabel]}>WIND</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.metricValue}>{Math.round(weather.current.wind)} <Text style={styles.label}>km/h</Text></Text></View>
           {nextForecast && <View style={[styles.homeMetric, largeText && styles.fullWidthMetric]}><Text style={[styles.label, styles.homeMetricLabel]}>PRECIPITATION</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.metricValue}>{rainReading(nextForecast)}</Text><Text style={styles.copy}>{period(nextForecast)}</Text></View>}
         </View>}
-        <View style={styles.heroFooter}><Text style={styles.todayFooterLabel}>{weather ? `${weather.current.daylight ? 'DAYLIGHT' : 'AFTER DARK'} IN ${city.name.toUpperCase()}` : 'CHECKING WEATHER'}</Text><Pressable accessibilityRole="button" disabled={loading} onPress={refresh} style={styles.refreshButton}><Text style={[styles.link, { color: blue }]}>{loading ? 'Updating…' : 'Refresh'}</Text></Pressable></View>
+        <View style={styles.heroFooter}><Text style={styles.todayFooterLabel}>{weather ? `${weather.current.daylight ? 'DAYLIGHT' : 'AFTER DARK'} IN ${city.name.toUpperCase()}` : 'CHECKING WEATHER'}</Text><Pressable accessibilityRole="button" disabled={loading} accessibilityState={{ disabled: loading, busy: loading }} onPress={refresh} style={styles.refreshButton}><Text style={[styles.link, { color: blue }]}>{loading ? 'Updating…' : 'Refresh'}</Text></Pressable></View>
       </View>
 
       }
@@ -115,7 +115,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
             const active = selected?.time === hour.time;
             const chartValue = amountChart ? hour.rainAmount : hour.rain;
             const chartText = chartValue === null ? '—' : amountChart ? amountLabel(chartValue) : probabilityLabel(chartValue);
-            return <Pressable key={hour.time} accessibilityRole="button" accessibilityLabel={`${period(hour)}, ${rainDescription(hour)}, ${Math.round(hour.temperature)} degrees`} accessibilityState={{ selected: active }} onPress={() => setSelectedTime(hour.time)} style={({ pressed }) => [surfaces.button, styles.hour, { width: forecastCardWidth }, active && styles.activeHour, pressed && surfaces.pressed]}>
+            return <Pressable key={hour.time} accessibilityRole="button" accessibilityLabel={`${period(hour)}, ${rainDescription(hour)}, ${Math.round(hour.temperature)} degrees Celsius, ${condition(hour.code)}, wind ${Math.round(hour.wind)} kilometres per hour, ${hour.daylight ? 'daylight' : 'after dark'}`} accessibilityState={{ selected: active }} onPress={() => setSelectedTime(hour.time)} style={({ pressed }) => [surfaces.button, styles.hour, { width: forecastCardWidth }, active && styles.activeHour, pressed && surfaces.pressed]}>
               <Text style={[styles.hourTime, active && styles.whiteText]}>{period(hour)}</Text>
               <View style={styles.barTrack}><View style={{ width: 24, height: Math.max(0, Math.min(100, (chartValue ?? 0) * (amountChart ? 20 : 1))) * 0.48, backgroundColor: active ? acid : blue }} /></View>
               <Text style={[styles.rain, active && styles.whiteText]}>{chartText}</Text><Text style={[styles.copy, active && styles.whiteText]}>{Math.round(hour.temperature)}°</Text>
