@@ -1,6 +1,6 @@
 import { layout, posterFont, posterTitle, surfaces } from '@/constants/surfaces';
 import { useState } from 'react';
-import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { isEvening, localDay, XP_REWARDS } from '@/lib/progression';
 import { useProgress } from './progress-provider';
 
@@ -13,6 +13,7 @@ const skyColours = [
 ];
 
 export function EveningReflection({ now }: { now: number }) {
+  const { fontScale } = useWindowDimensions();
   const { ready, eveningDay, award } = useProgress();
   const [selectedColour, setSelectedColour] = useState<string | null>(null);
   const [moment, setMoment] = useState('');
@@ -33,7 +34,7 @@ export function EveningReflection({ now }: { now: number }) {
     {completed ? <Text accessibilityLiveRegion="polite" style={styles.copy}>+{XP_REWARDS.evening} XP earned. Available again tomorrow evening.</Text> : !available ? <Text style={styles.copy}>Come back after 18:00 to reflect on your day and earn {XP_REWARDS.evening} XP.</Text> : <>
       <Text style={styles.copy}>Choose tonight’s sky colour and write one good moment from today.</Text>
       <View style={styles.colours} accessibilityRole="radiogroup" accessibilityLabel="Tonight’s sky colour">
-        {skyColours.map(({ name, colour }) => <Pressable key={name} accessibilityRole="radio" accessibilityState={{ checked: selectedColour === name }} accessibilityLabel={name} onPress={() => setSelectedColour(name)} style={[styles.swatch, selectedColour === name && styles.selected]}>
+        {skyColours.map(({ name, colour }) => <Pressable key={name} accessibilityRole="radio" accessibilityState={{ checked: selectedColour === name }} accessibilityLabel={name} onPress={() => setSelectedColour(name)} style={[styles.swatch, { flexBasis: 72 * fontScale }, selectedColour === name && styles.selected]}>
           <View style={[styles.colour, { backgroundColor: colour }]} /><Text style={styles.colourName}>{name}</Text>
         </Pressable>)}
       </View>
@@ -51,7 +52,7 @@ const styles = StyleSheet.create({
   card: { borderRadius: layout.radius, backgroundColor: 'transparent', gap: 16, borderWidth: 0 },
   heading: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }, label: { fontSize: 16, lineHeight: 24, letterSpacing: 1, color: '#5C6172' },
   title: { fontFamily: posterFont, fontSize: 34, lineHeight: 38, fontWeight: '700', letterSpacing: -1, ...posterTitle, color: '#163DB5' }, copy: { color: '#344256', fontSize: 16, lineHeight: 24 },
-  colours: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 }, swatch: { borderRadius: 10, flexGrow: 1, flexBasis: 72, alignItems: 'center', borderWidth: 2, borderColor: 'transparent', padding: 8, gap: 8, minWidth: 0 }, selected: { borderColor: '#9BAFCD', backgroundColor: '#E7EDF7' }, colour: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, borderColor: '#F4EEE6' }, colourName: { fontSize: 16, lineHeight: 24, color: '#344256', textAlign: 'center' },
+  colours: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 }, swatch: { borderRadius: 10, flexGrow: 1, flexBasis: 72, maxWidth: '100%', alignItems: 'center', borderWidth: 2, borderColor: 'transparent', padding: 8, gap: 8, minWidth: 0 }, selected: { borderColor: '#9BAFCD', backgroundColor: '#E7EDF7' }, colour: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, borderColor: '#F4EEE6' }, colourName: { maxWidth: '100%', fontSize: 16, lineHeight: 24, color: '#344256', textAlign: 'center' },
   prompt: { color: '#344256', fontSize: 16, marginTop: 3 }, input: { minHeight: 104, borderRadius: 10, borderWidth: 1, borderColor: '#D8DDE7', backgroundColor: '#F0F2F8', fontSize: 16, lineHeight: 24, color: '#172B49', padding: 14 }, privateNote: { fontSize: 16, lineHeight: 24, color: '#5C6172' },
   button: { borderRadius: 10, backgroundColor: '#F5E6B8', minHeight: 52, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 12, }, buttonText: { color: '#172B49', fontSize: 16, lineHeight: 24, textAlign: 'center', fontWeight: '600' }, disabled: { opacity: 0.5 }, caption: { color: '#5C6172', fontSize: 16, lineHeight: 24 },
 });
