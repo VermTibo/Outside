@@ -2,7 +2,7 @@ import { TimeZoneSelector } from './time-zone-selector';
 import { zonedRange } from '@/lib/timezones';
 import { Disclosure } from '@/components/disclosure';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { layout, posterFont, posterTitle, softColors } from '@/constants/surfaces';
 import { planWindows, plannerExplanation, packingAdvice, outingTiming, planningReasons, type Activity } from '@/lib/outdoor-planner';
@@ -10,6 +10,7 @@ import { condition, localTime, rainReading, timezoneLabel } from '@/lib/weather'
 import { useWeather } from './weather-provider';
 
 export function OutdoorPlanner() {
+  const { fontScale } = useWindowDimensions();
   const [activity, setActivity] = useState<Activity>('Walk');
   const [minutes, setMinutes] = useState(30);
   const [order, setOrder] = useState<'Best weather' | 'Soonest'>('Best weather');
@@ -26,13 +27,13 @@ export function OutdoorPlanner() {
   return <View style={styles.root}>
     <View><Text style={styles.eyebrow}>Next 24 hours</Text><TimeZoneSelector /></View>
     <View style={styles.field}><Text style={styles.eyebrow}>Activity</Text>
-    <View style={styles.choices}>{(['Walk', 'Cycle', 'Errands'] as const).map((item) => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: activity === item }} onPress={() => setActivity(item)} style={[styles.choice, activity === item && styles.chosen]}><Text style={[styles.choiceText, activity === item && styles.chosenText]}>{item}</Text></Pressable>)}</View>
+    <View style={[styles.choices, fontScale > 1.3 && styles.stackedChoices]}>{(['Walk', 'Cycle', 'Errands'] as const).map((item) => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: activity === item }} onPress={() => setActivity(item)} style={[styles.choice, activity === item && styles.chosen]}><Text style={[styles.choiceText, activity === item && styles.chosenText]}>{item}</Text></Pressable>)}</View>
     </View>
     <View style={styles.field}><Text style={styles.eyebrow}>Duration</Text>
-    <View style={styles.choices}>{[15, 30, 60].map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: minutes === value }} onPress={() => setMinutes(value)} style={[styles.choice, minutes === value && styles.chosen]}><Text style={[styles.choiceText, minutes === value && styles.chosenText]}>{value} min</Text></Pressable>)}</View>
+    <View style={[styles.choices, fontScale > 1.3 && styles.stackedChoices]}>{[15, 30, 60].map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: minutes === value }} onPress={() => setMinutes(value)} style={[styles.choice, minutes === value && styles.chosen]}><Text style={[styles.choiceText, minutes === value && styles.chosenText]}>{value} min</Text></Pressable>)}</View>
     </View>
     <View style={styles.field}><Text style={styles.eyebrow}>Sort by</Text>
-    <View style={styles.choices}>{(['Best weather', 'Soonest'] as const).map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: order === value }} onPress={() => setOrder(value)} style={[styles.choice, order === value && styles.chosen]}><Text style={[styles.choiceText, order === value && styles.chosenText]}>{value}</Text></Pressable>)}</View>
+    <View style={[styles.choices, fontScale > 1.3 && styles.stackedChoices]}>{(['Best weather', 'Soonest'] as const).map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: order === value }} onPress={() => setOrder(value)} style={[styles.choice, order === value && styles.chosen]}><Text style={[styles.choiceText, order === value && styles.chosenText]}>{value}</Text></Pressable>)}</View>
     </View>
     <View style={styles.ticket} accessibilityLiveRegion="polite">
       <Text style={styles.eyebrow}>{best ? (order === 'Soonest' ? 'FIRST MATCH · ' : 'BEST MATCH · ') + activity.toUpperCase() : 'OUTDOOR OUTLOOK'}</Text>
@@ -68,9 +69,10 @@ export function OutdoorPlanner() {
 }
 
 const styles = StyleSheet.create({
+  stackedChoices: { flexDirection: 'column' },
   root: { gap: 20 }, field: { gap: 8 }, eyebrow: { color: '#172B49', fontSize: 16, lineHeight: 22, letterSpacing: 0.2, fontWeight: '600' },
   intro: { fontFamily: posterFont, fontSize: 32, color: '#163DB5', ...posterTitle }, copy: { color: '#344256', fontSize: 16, lineHeight: 24 },
-  choices: { borderRadius: layout.radius, flexDirection: 'row', flexWrap: 'wrap', padding: 4, gap: 4, backgroundColor: softColors.surface }, choice: { flexGrow: 1, flexBasis: 72, minWidth: 0, minHeight: 48, paddingHorizontal: 8, paddingVertical: 12, borderRadius: 9, justifyContent: 'center', alignItems: 'center' }, chosen: { backgroundColor: softColors.blue }, choiceText: { color: '#4B5668', fontSize: 16, lineHeight: 24, textAlign: 'center', fontWeight: '500' }, chosenText: { color: '#163DB5', fontWeight: '700' },
+  choices: { borderRadius: layout.radius, flexDirection: 'row', flexWrap: 'wrap', padding: 4, gap: 4, backgroundColor: softColors.surface }, choice: { flexGrow: 1, flexBasis: 'auto', minWidth: 72, minHeight: 48, paddingHorizontal: 8, paddingVertical: 12, borderRadius: 9, justifyContent: 'center', alignItems: 'center' }, chosen: { backgroundColor: softColors.blue }, choiceText: { color: '#4B5668', fontSize: 16, lineHeight: 24, textAlign: 'center', fontWeight: '500' }, chosenText: { color: '#163DB5', fontWeight: '700' },
   ticket: { borderRadius: layout.radius, overflow: 'hidden', backgroundColor: softColors.gold, padding: layout.panelPadding, gap: 16 }, time: { fontFamily: posterFont, fontSize: 30, lineHeight: 38, color: '#163DB5' },
   metrics: { gap: 12, borderTopWidth: 1, borderColor: '#DDD1AE', paddingTop: 16 }, metric: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }, metricLabel: { fontSize: 14, lineHeight: 22, flexShrink: 1 }, value: { color: '#163DB5', fontSize: 22, lineHeight: 28, fontWeight: '600', fontVariant: ['tabular-nums'] },
   button: { borderRadius: layout.radius, backgroundColor: '#163DB5', padding: 16, minHeight: 52, justifyContent: 'center', alignItems: 'center' }, buttonText: { color: '#F4EBD3', fontWeight: '600', fontSize: 16, lineHeight: 24, textAlign: 'center' },
