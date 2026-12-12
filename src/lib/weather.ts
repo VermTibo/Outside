@@ -1,5 +1,5 @@
 export type City = { id: number | string; name: string; country: string; region?: string; latitude: number; longitude: number };
-export type Hour = { time: number; periodStart?: number; periodEnd?: number; temperature: number; rain: number | null; rainAmount: number | null; wind: number; code: number; daylight: boolean };
+export type Hour = { time: number; periodStart?: number; periodEnd?: number; sunrise?: number; sunset?: number; temperature: number; rain: number | null; rainAmount: number | null; wind: number; code: number; daylight: boolean };
 export type Weather = {
   source: 'OpenWeatherMap' | 'MET Norway';
   sourceUrl: string;

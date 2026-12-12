@@ -20,6 +20,7 @@ function validWeather(value: unknown): value is Weather {
     && finite(hour.wind) && hour.wind >= 0 && finite(hour.code) && typeof hour.daylight === 'boolean'
     && (hour.rain === null || (finite(hour.rain) && hour.rain >= 0 && hour.rain <= 100))
     && (hour.rainAmount === null || (finite(hour.rainAmount) && hour.rainAmount >= 0))
+    && (hour.sunrise === undefined || time(hour.sunrise)) && (hour.sunset === undefined || time(hour.sunset))
     && (hour.periodStart === undefined || time(hour.periodStart)) && (hour.periodEnd === undefined || time(hour.periodEnd))
     && (hour.periodStart === undefined || hour.periodEnd === undefined || hour.periodEnd > hour.periodStart))) return false;
   return value.sun === null || (record(value.sun)

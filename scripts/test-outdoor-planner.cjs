@@ -81,3 +81,34 @@ test('supports cold outings below five degrees with matching clothing advice', (
   assert.equal(outdoorWindows([{ ...hour, temperature: -11 }], 'Walk').length, 0);
   assert.equal(outdoorWindows([{ ...hour, temperature: -2, code: 601 }], 'Walk').length, 0);
 });
+
+test('a morning forecast ending in daylight only offers time after the next local sunrise', async () => {
+  const evening = Date.parse('2026-12-12T21:00:00Z');
+  const sunrise = Date.parse('2026-12-13T07:40:00Z') / 1000;
+  const end = Date.parse('2026-12-13T09:00:00Z') / 1000;
+  const morning = { ...hour, time: end, periodStart: end - 10800, periodEnd: end };
+  const weather = report([morning], { fetchedAt: evening, current: { time: evening / 1000, daylight: false } });
+  const api = {};
+  const dependencies = {
+    '@/server/openweather': { openWeather: async () => ({}) },
+    '@/server/parse-weather': { parseWeather: () => weather },
+  };
+  const solar = { tzid: 'Europe/Brussels', days: [
+    { date: '2026-12-13', sunrise, sunset: sunrise + 28800 },
+    { date: '2026-12-12', sunrise: sunrise - 86460, sunset: sunrise - 57600 },
+  ] };
+  vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/app/api/weather+api.ts', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS },
+  }).outputText, {
+    exports: api, URL, URLSearchParams, Response, AbortSignal, Intl, require: name => dependencies[name],
+    Date: class extends Date { static now() { return evening; } },
+    fetch: async () => Response.json(solar),
+  });
+  const response = await api.GET(new Request('https://outside.test/api/weather?lat=51&lon=4'));
+  const result = await response.json();
+  assert.equal(result.sun.sunrise, solar.days[1].sunrise);
+  assert.equal(result.hours[0].periodStart, end - 10800);
+  assert.equal(exported.bestOutdoorWindow(result, evening).start, sunrise);
+  assert.equal(planWindows(result, 'Cycle', 60, evening)[0].start, sunrise);
+  assert.equal(planWindows(result, 'Walk', 90, evening).length, 0);
+});

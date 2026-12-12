@@ -44,7 +44,10 @@ export function planWindows(weather: import('./weather').Weather, activity: Acti
   return outdoorWindows(weather.hours, activity).flatMap((hour) => {
     let start = Math.max(nowSeconds, hour.periodStart ?? hour.time);
     let end = Math.min(hour.periodEnd ?? hour.time + weather.intervalHours * 3600, nowSeconds + 24 * 3600);
-    // Clip periods that touch today's solar window; tomorrow retains its forecast day/night flag.
+    // A three-hour forecast ending in daylight may begin before sunrise.
+    if (hour.sunrise !== undefined) start = Math.max(start, hour.sunrise);
+    if (hour.sunset !== undefined) end = Math.min(end, hour.sunset);
+    // Older reports only have today's sun times.
     const sunrise = weather.sun?.sunrise, sunset = weather.sun?.sunset;
     if (sunrise && sunset && (hour.periodStart ?? hour.time) < sunset && end > sunrise) {
       start = Math.max(start, sunrise);
