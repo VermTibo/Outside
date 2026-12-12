@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export function LoadingScreen() {
@@ -23,7 +23,7 @@ export function LoadingScreen() {
   }, [rise]);
 
   return <SafeAreaView style={styles.safe} accessibilityViewIsModal>
-    <View style={styles.poster}>
+    <ScrollView contentContainerStyle={styles.poster}>
       <View style={styles.middle}>
         <Text style={styles.out} adjustsFontSizeToFit numberOfLines={1}>OUT</Text>
         <View style={styles.landscape} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -36,12 +36,12 @@ export function LoadingScreen() {
         <Text style={styles.side} adjustsFontSizeToFit numberOfLines={1}>SIDE.</Text>
       </View>
       <View style={styles.bottom}><Text accessibilityLiveRegion="polite" style={styles.loading}>Loading…</Text></View>
-    </View>
+    </ScrollView>
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({
   safe: { ...StyleSheet.absoluteFill, backgroundColor: '#F4EBD3', zIndex: 10 },
-  poster: { flex: 1, width: '100%', maxWidth: 540, alignSelf: 'center', paddingHorizontal: 28, paddingVertical: 24, justifyContent: 'space-between' },
+  poster: { flexGrow: 1, width: '100%', maxWidth: 540, alignSelf: 'center', paddingHorizontal: 28, paddingVertical: 24, justifyContent: 'space-between' },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingTop: 12, borderTopWidth: 2, borderColor: '#163DB5' }, small: { fontSize: 16, letterSpacing: 1.3, color: '#163DB5' },
   middle: { flex: 1, flexShrink: 1, justifyContent: 'center', paddingVertical: 20 },
   out: { color: '#163DB5', fontSize: 132, lineHeight: 138, fontWeight: '900', letterSpacing: -10 },
