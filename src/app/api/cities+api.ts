@@ -11,8 +11,9 @@ export async function GET(request: Request) {
       return result.features?.map((feature: { properties: { name: string; country?: string; state?: string }; geometry: { coordinates: number[] } }) => ({ name: feature.properties.name, country: feature.properties.country, state: feature.properties.state, lat: feature.geometry.coordinates[1], lon: feature.geometry.coordinates[0] }));
     });
     if (!Array.isArray(data)) throw new Error('City search returned an unreadable response.');
-    return Response.json(data.filter((city) => typeof city.name === 'string' && Number.isFinite(city.lat) && Number.isFinite(city.lon)).map((city) => ({
-      id: `${city.lat},${city.lon}`, name: city.name, country: city.country ?? '', region: city.state, latitude: city.lat, longitude: city.lon,
-    })));
+    const cities = data.filter((city) => typeof city.name === 'string' && Number.isFinite(city.lat) && Number.isFinite(city.lon)).map((city) => ({
+      id: JSON.stringify([city.lat, city.lon, city.name, city.country ?? '', city.state ?? '']), name: city.name, country: city.country ?? '', region: city.state, latitude: city.lat, longitude: city.lon,
+    }));
+    return Response.json(Array.from(new Map(cities.map(city => [city.id, city])).values()));
   } catch (error) { return serviceError(error); }
 }
