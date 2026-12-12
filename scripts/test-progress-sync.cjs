@@ -62,10 +62,9 @@ test('invalid server responses never acknowledge queued XP', () => {
 });
 
 const settle = () => new Promise(resolve => setImmediate(resolve));
-function providerHarness(rpc) {
-  const local = storage();
+function providerHarness(rpc, local = storage()) {
   const values = [], refs = [], effects = [];
-  let valueIndex = 0, refIndex = 0, context, uuid = 0;
+  let valueIndex = 0, refIndex = 0, context, uuid = 0, appStateListener;
   const react = {
     createContext: () => ({ Provider: 'Provider' }), useContext: () => context,
     useState: initial => { const i = valueIndex++; if (!(i in values)) values[i] = initial; return [values[i], next => { values[i] = next; }]; },
@@ -78,11 +77,11 @@ function providerHarness(rpc) {
     '@/lib/progression': progression, '@/lib/progress-sync': api,
     '@/utils/supabase': { supabase: { rpc: (name, args) => ({ abortSignal: signal => rpc(name, args, signal) }) } },
     '@react-native-async-storage/async-storage': { __esModule: true, default: local }, 'expo-crypto': { randomUUID: () => `reward-${++uuid}` },
-    'react-native': { AppState: { currentState: 'active', addEventListener: () => ({ remove() {} }) } },
+    'react-native': { AppState: { currentState: 'active', addEventListener: (_, listener) => { appStateListener = listener; return { remove() {} }; } } },
   });
   const render = () => { valueIndex = 0; refIndex = 0; provider.ProgressProvider({ children: null }); return context; };
   render(); const cleanup = effects[0]();
-  return { render, cleanup, local };
+  return { render, cleanup, local, resume: () => appStateListener('active') };
 }
 test('offline earnings persist, retry uses the same IDs, and server success clears the queue', async () => {
   let online = false;
@@ -118,4 +117,53 @@ test('an in-flight reply after sign-out cannot replace the account cache', async
   finish({ data: { ...initial, xp: 600 }, error: null });
   await settle();
   assert.equal(h.local.data.get(api.progressKey('first')), saved);
+});
+
+
+test('photo and quiz reach level one and survive a fresh app launch without duplicate daily XP', async () => {
+  let cloud = { ...initial };
+  const seen = new Set();
+  const rpc = async (_, args) => {
+    for (const event of args.p_events) {
+      if (seen.has(event.id)) continue;
+      seen.add(event.id);
+      if (cloud[`${event.kind}Day`] === event.day) continue;
+      cloud = { ...cloud, xp: cloud.xp + progression.XP_REWARDS[event.kind], [`${event.kind}Day`]: event.day };
+    }
+    return { data: cloud, error: null };
+  };
+  const local = storage();
+  const first = providerHarness(rpc, local);
+  try {
+    await settle(); first.render().award('photo'); await settle();
+    first.render().award('quiz'); await settle();
+    assert.equal(first.render().xp, 60);
+    assert.equal(first.render().syncStatus, 'saved');
+  } finally { first.cleanup(); }
+  const reopened = providerHarness(rpc, local);
+  try {
+    await settle();
+    assert.equal(reopened.render().xp, 60);
+    assert.equal(progression.characterLevel(reopened.render().xp), 1);
+    reopened.render().award('photo'); reopened.render().award('quiz'); await settle();
+    assert.equal(reopened.render().xp, 60);
+    assert.equal(JSON.parse(local.data.get(api.progressKey('first'))).pending.length, 0);
+  } finally { reopened.cleanup(); }
+});
+test('returning to the foreground saves an offline reward without earning it twice', async () => {
+  let online = false;
+  const h = providerHarness(async (_, args) => {
+    if (!online) throw new Error('offline');
+    return { data: { ...initial, xp: 40, photoDay: args.p_events[0]?.day ?? progression.localDay() }, error: null };
+  });
+  try {
+    await settle(); h.render().award('photo'); await settle();
+    assert.equal(h.render().syncStatus, 'offline');
+    assert.equal(h.render().xp, 40);
+    online = true; h.resume(); await settle();
+    assert.equal(h.render().syncStatus, 'saved');
+    h.render().award('photo'); await settle();
+    assert.equal(h.render().xp, 40);
+    assert.equal(JSON.parse(h.local.data.get(api.progressKey('first'))).pending.length, 0);
+  } finally { h.cleanup(); }
 });
