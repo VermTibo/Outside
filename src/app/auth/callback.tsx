@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useLinkingURL } from 'expo-linking';
@@ -25,10 +25,10 @@ export default function GoogleCallback() {
     });
     return () => { active = false; };
   }, [linkedUrl]);
-  return <SafeAreaView style={styles.safe}><View style={styles.content}>
+  return <SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={styles.content}>
     {!error && <ActivityIndicator color="#163DB5" />}
     <Text accessibilityLiveRegion="polite" style={styles.text}>{error || 'Finishing Google sign-in…'}</Text>
     <Pressable accessibilityRole="button" onPress={() => router.replace('/login')} style={styles.button}><Text style={styles.buttonText}>Back to login</Text></Pressable>
-  </View></SafeAreaView>;
+  </ScrollView></SafeAreaView>;
 }
-const styles = StyleSheet.create({ safe: { flex: 1, backgroundColor: '#F4EBD3' }, content: { flex: 1, padding: 24, justifyContent: 'center', alignItems: 'center', gap: 24 }, text: { fontSize: 18, lineHeight: 28, color: '#172B49', textAlign: 'center' }, button: { minHeight: 52, backgroundColor: '#163DB5', padding: 16, justifyContent: 'center' }, buttonText: { color: '#F4EBD3', fontSize: 16, fontWeight: '600' } });
+const styles = StyleSheet.create({ safe: { flex: 1, backgroundColor: '#F4EBD3' }, content: { flexGrow: 1, width: '100%', maxWidth: 480, alignSelf: 'center', padding: 20, justifyContent: 'center', alignItems: 'center', gap: 24 }, text: { fontSize: 18, lineHeight: 28, color: '#172B49', textAlign: 'center' }, button: { minHeight: 52, backgroundColor: '#163DB5', padding: 16, justifyContent: 'center' }, buttonText: { textAlign: 'center', color: '#F4EBD3', fontSize: 16, fontWeight: '600' } });
