@@ -16,6 +16,7 @@ import { StatusBar } from 'expo-status-bar';
 import { type ComponentRef, useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Achievements } from '@/components/achievements';
 import { OutdoorStreak } from '@/components/outdoor-streak';
 import { BreakTimer } from '@/components/break-timer';
 import { Wardrobe } from '@/components/wardrobe';
@@ -189,6 +190,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       <CharacterProgress />
       <OutdoorStreak now={clock} />
       <Wardrobe level={level} />
+      <Achievements />
       <View style={styles.sectionHead}><Text style={styles.label}>SUNNY’S ACTIVITIES</Text><Text style={[styles.label, styles.alignRight]}>{completedActivities}/3 DAILY REWARDS</Text></View>
       <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/camera', params: { name: city.name, country: city.country, latitude: String(city.latitude), longitude: String(city.longitude) } })} style={({ pressed }) => [surfaces.button, styles.cameraButton, pressed && surfaces.pressed]}>
         <Text style={styles.cameraTitle}>Photograph the sky</Text><Text style={styles.copy}>{photoDay === today ? 'Today’s XP collected · take another photo' : `Daily +${XP_REWARDS.photo} XP`}</Text>

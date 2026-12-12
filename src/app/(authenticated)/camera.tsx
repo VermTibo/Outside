@@ -1,5 +1,5 @@
 import { useCollection } from '@/components/collection-provider';
-import { recordDay } from '@/lib/collection';
+import { recordPhoto } from '@/lib/collection';
 import { useWeather } from '@/components/weather-provider';
 import { resolveTimeZone } from '@/lib/timezones';
 import { posterFont, surfaces } from '@/constants/surfaces';
@@ -96,7 +96,7 @@ export default function CameraScreen() {
       if (!alive.current || currentGeneration !== generation.current) return;
       if (result.valid !== true) throw new Error('Sky could not be confirmed. Please take another photo.');
       award('photo');
-      update(data => recordDay(data, captured.time));
+      update(data => recordPhoto(data, captured.time));
       setPhoto({ uri: picture.uri, time: captured.time }); setPendingPhoto(null); setReady(false);
       void loadReport();
     } catch (failure) {

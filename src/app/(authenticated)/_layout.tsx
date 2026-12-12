@@ -1,5 +1,6 @@
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { Stack } from 'expo-router';
+import { SnowTracker } from '@/components/achievements';
 import { CollectionProvider } from '@/components/collection-provider';
 import { WeatherProvider } from '@/components/weather-provider';
 import { ProgressProvider } from '@/components/progress-provider';
@@ -9,5 +10,5 @@ import { useAuth } from '@/components/auth-provider';
 export default function AuthenticatedLayout() {
   const reducedMotion = useReducedMotion();
   const { session } = useAuth();
-  return <ProgressProvider key={session?.user.id}><WeatherProvider><CollectionProvider><AppStartup><Stack screenOptions={{ animation: reducedMotion ? 'none' : 'default', headerShown: false, contentStyle: { backgroundColor: '#F4EBD3' } }} /></AppStartup></CollectionProvider></WeatherProvider></ProgressProvider>;
+  return <ProgressProvider key={session?.user.id}><WeatherProvider><CollectionProvider><SnowTracker /><AppStartup><Stack screenOptions={{ animation: reducedMotion ? 'none' : 'default', headerShown: false, contentStyle: { backgroundColor: '#F4EBD3' } }} /></AppStartup></CollectionProvider></WeatherProvider></ProgressProvider>;
 }

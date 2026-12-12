@@ -8,6 +8,18 @@ function load(name) {
   vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/lib/' + name + '.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: result });
   return result;
 }
+const { recordPhoto } = load('collection');
+test('photo milestones count distinct verified captures without inflating the streak', () => {
+  const time = new Date(2026, 11, 12, 8).getTime();
+  assert.equal(recordPhoto(empty, time - 1).early, true);
+  let data = recordPhoto(empty, time);
+  assert.equal(data.early, false);
+  assert.equal(recordPhoto(data, time), data);
+  for (let i = 1; i < 10; i++) data = recordPhoto(data, time + i);
+  assert.equal(data.photos, 10);
+  assert.equal(data.streak.count, 1);
+  assert.equal(restoreCollection(JSON.stringify(data)).photos, 10);
+});
 const { activeDays, recordDay, empty } = load('collection');
 test('outdoor days count once across local midnight and retain the best after a gap', () => {
   const at = (day, hour = 12) => new Date(2026, 2, day, hour).getTime();
