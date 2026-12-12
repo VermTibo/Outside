@@ -41,7 +41,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
   const locationControls = <>
       {!isHome && <OutsideMasthead title={page === 'forecast' ? 'FORECAST' : page === 'plan' ? 'PLAN' : 'SUNNY'} />}
       {page !== 'sunny' && <View style={[styles.locationRow, !isHome && styles.pageLocationRow, !isHome && largeText && styles.stackedControls]}>
-        {!isHome && <Text style={styles.pageCity}>{city.name}</Text>}
+        {!isHome && <Text style={[styles.pageCity, largeText && styles.naturalField]}>{city.name}</Text>}
         <Pressable accessibilityRole="button" accessibilityLabel="Change forecast city" disabled={!restored} accessibilityState={{ expanded: showSearch, disabled: !restored }} onPress={() => setShowSearch(!showSearch)} style={({ pressed }) => [styles.cityButton, isHome && styles.homeCityButton, pressed && surfaces.pressed, !restored && styles.disabledButton]}><Text style={[styles.cityButtonText, isHome && styles.whiteText]}>{showSearch ? 'Close search' : 'Change city'}</Text></Pressable>
       </View>}
       {page !== 'sunny' && automaticLocation && (deviceLocation.locating || deviceLocation.message || (showSearch && deviceLocation.city)) && <View accessibilityLiveRegion="polite" style={styles.locationStatus}>
@@ -52,7 +52,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
         <Pressable accessibilityRole="button" disabled={automaticLocation && deviceLocation.locating} onPress={useCurrentLocation} style={styles.textButton}><Text style={styles.link}>{automaticLocation && deviceLocation.locating ? 'Finding your location…' : 'Use my current location'}</Text></Pressable>
         <Text style={styles.sectionTitle}>Where are you heading?</Text>
         <View style={[styles.searchRow, largeText && styles.stackedControls]}>
-          <TextInput autoFocus style={styles.input} value={query} onChangeText={updateQuery} placeholder="City or town" placeholderTextColor="#74786E" accessibilityLabel="City or town" autoCorrect={false} returnKeyType="search" onSubmitEditing={() => void search()} />
+          <TextInput autoFocus style={[styles.input, largeText && styles.naturalField]} value={query} onChangeText={updateQuery} placeholder="City or town" placeholderTextColor="#74786E" accessibilityLabel="City or town" autoCorrect={false} returnKeyType="search" onSubmitEditing={() => void search()} />
           <Pressable accessibilityRole="button" accessibilityLabel="Search cities" style={({ pressed }) => [surfaces.button, styles.searchSubmit, pressed && surfaces.pressed]} onPress={() => void search()}>{searching ? <ActivityIndicator color={paper} /> : <Text style={styles.whiteText}>Find</Text>}</Pressable>
         </View>
         {!!searchMessage && <Text accessibilityLiveRegion="polite" style={styles.copy}>{searchMessage}</Text>}
@@ -185,6 +185,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
 const styles = StyleSheet.create({
   homePage: { paddingTop: 0 },
   stackedControls: { flexDirection: 'column', alignItems: 'stretch' },
+  naturalField: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
   fullWidthMetric: { flexBasis: '100%', minWidth: 0 },
   homeMetric: { flex: 1, flexBasis: 140, minWidth: 140, gap: 4 },
   homeMetricLabel: { minHeight: 22 },
