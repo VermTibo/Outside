@@ -1,3 +1,4 @@
+import { FavouriteCities } from '@/components/favourite-cities';
 import { WeekForecast } from '@/components/week-forecast';
 import { forecastExplanation } from '@/lib/forecast-explanation';
 import { TimeZoneSelector } from '@/components/time-zone-selector';
@@ -78,6 +79,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
         </View>
         {!!searchMessage && <Text accessibilityLiveRegion="polite" style={styles.copy}>{searchMessage}</Text>}
         {results.map((result) => <Pressable accessibilityRole="button" key={result.id} onPress={() => chooseCity(result)} style={styles.result}><Text style={styles.location}>{result.name}</Text><Text style={styles.copy}>{[result.region, result.country].filter(Boolean).join(', ')}</Text></Pressable>)}
+        <FavouriteCities />
       </View>}
   </>;
 
