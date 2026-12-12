@@ -16,8 +16,12 @@ export function outdoorWindows(hours: Hour[], activity: Activity) {
     .map(({ hour }) => hour);
 }
 
+export function temperatureAdvice(temperature: number): string {
+  return temperature < 5 ? 'Wear warm layers, a hat and gloves.' : temperature < 12 ? 'Bring a warm layer.' : temperature >= 24 ? 'Bring water and dress lightly.' : 'A light layer may be useful.';
+}
+
 export function packingAdvice(hour: Hour, activity: Activity) {
-  const items = [hour.temperature < 5 ? 'Wear warm layers, a hat and gloves.' : hour.temperature < 12 ? 'Bring a warm layer.' : hour.temperature >= 24 ? 'Bring water and dress lightly.' : 'A light layer may be useful.'];
+  const items = [temperatureAdvice(hour.temperature)];
   if (hour.temperature <= 0) items.push('Check for ice on paths and roads before heading out.');
   if ((hour.rain ?? 0) > 15 || (hour.rainAmount ?? 0) > 0.1) items.push('Pack a rain jacket.');
   if (hour.wind >= 15) items.push('Expect a breeze on exposed routes.');

@@ -12,6 +12,20 @@ function load(name) {
 }
 const zones = load('timezones'), weather = load('weather'), rub = load('sunny-rub'), plan = load('outdoor-planner'), explanation = load('forecast-explanation');
 const hour = { time: 1000, temperature: 2, wind: 18, rain: 20, rainAmount: 0.1, code: 800, daylight: true };
+test('clothing advice uses feels-like temperature and nearby rain without claiming dry weather', () => {
+  const { clothingAdvice } = load('clothing-advice');
+  const now = 1800000000000;
+  const report = { fetchedAt: now, observed: true, intervalHours: 3, current: { time: now / 1000, temperature: 15, feels: 4, wind: 10, code: 800 }, hours: [] };
+  assert.match(clothingAdvice(report, now), /hat and gloves/);
+  assert.doesNotMatch(clothingAdvice(report, now), /dry|waterproof/);
+  const rain = { ...hour, time: now / 1000, periodStart: now / 1000, periodEnd: now / 1000 + 10800 };
+  assert.match(clothingAdvice({ ...report, hours: [rain] }, now), /waterproof/);
+  assert.doesNotMatch(clothingAdvice({ ...report, hours: [{ ...rain, periodStart: now / 1000 + 7200 }] }, now), /waterproof/);
+  assert.match(clothingAdvice({ ...report, current: { ...report.current, feels: null, wind: 25 } }, now), /light layer.*windproof/);
+  assert.match(clothingAdvice({ ...report, current: { ...report.current, code: 501 } }, now), /waterproof/);
+  assert.equal(clothingAdvice({ ...report, fetchedAt: now - 31 * 60000 }, now), null);
+  assert.equal(clothingAdvice({ ...report, current: { ...report.current, time: now / 1000 - 7200 } }, now), null);
+});
 test('weather age handles new reports, minute/hour boundaries and clock skew', () => {
   const { weatherAge } = load('weather-freshness');
   const now = 10000000;
