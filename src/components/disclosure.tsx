@@ -3,13 +3,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { layout, softColors } from '@/constants/surfaces';
 
 /** Keep content mounted so closing a section doesn't discard a draft or answer. */
-export function Disclosure({ title, children }: { title: string; children: ReactNode }) {
+export function Disclosure({ title, children, lazy = false }: { title: string; children: ReactNode; lazy?: boolean }) {
   const [expanded, setExpanded] = useState(false);
   return <View style={styles.section}>
     <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ expanded }} onPress={() => setExpanded(value => !value)} style={styles.heading}>
       <Text style={styles.title}>{title}</Text><Text accessible={false} style={styles.toggle}>{expanded ? '−' : '+'}</Text>
     </Pressable>
-    <View style={[styles.content, !expanded && styles.hidden]} accessibilityElementsHidden={!expanded} importantForAccessibility={expanded ? 'auto' : 'no-hide-descendants'}>{children}</View>
+    <View style={[styles.content, !expanded && styles.hidden]} accessibilityElementsHidden={!expanded} importantForAccessibility={expanded ? 'auto' : 'no-hide-descendants'}>{(!lazy || expanded) && children}</View>
   </View>;
 }
 const styles = StyleSheet.create({

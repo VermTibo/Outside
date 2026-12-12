@@ -1,3 +1,4 @@
+import { SaveToJournal } from '@/components/sky-journal';
 import { useCollection } from '@/components/collection-provider';
 import { recordPhoto } from '@/lib/collection';
 import { useWeather } from '@/components/weather-provider';
@@ -97,7 +98,7 @@ export default function CameraScreen() {
       if (result.valid !== true) throw new Error('Sky could not be confirmed. Please take another photo.');
       award('photo');
       update(data => recordPhoto(data, captured.time));
-      setPhoto({ uri: picture.uri, time: captured.time }); setPendingPhoto(null); setReady(false);
+      setPhoto({ uri: Platform.OS === 'web' ? 'data:image/jpeg;base64,' + picture.base64 : picture.uri, time: captured.time }); setPendingPhoto(null); setReady(false);
       void loadReport();
     } catch (failure) {
       if (alive.current && currentGeneration === generation.current) setCameraError(failure instanceof Error && failure.name !== 'AbortError' ? failure.message : 'Photo validation timed out. Please try again.');
@@ -134,6 +135,7 @@ export default function CameraScreen() {
         <Text style={styles.dataNote}>{weather.observed ? 'Observed at ' : 'Forecast for '}{localTime(weather.current.time, displayTimezone)}. {hour ? `Precipitation forecast ${forecastWindow(hour, displayTimezone)}.` : 'Precipitation forecast unavailable.'}{ '\n' }Times in {timezoneLabel(displayTimezone)}.</Text>
       </View>}
       <View style={styles.explanation}><Text style={styles.explanationTitle}>Sky verified</Text><Text style={styles.body}>Weather from {weather?.source ?? 'the weather service'} for {city.name}.</Text></View>
+      {!loading && <SaveToJournal key={photo.time} photo={photo} place={[city.name, city.country].filter(Boolean).join(', ')} weather={weather} />}
       {!!progressMessage && <Text accessibilityLiveRegion="polite" style={styles.body}>{progressMessage}</Text>}
       <Pressable accessibilityRole="button" style={({ pressed }) => [surfaces.button, styles.primary, pressed && surfaces.pressed]} onPress={retake}><Text style={styles.primaryText}>Take another picture</Text></Pressable>
       <Pressable accessibilityRole="button" style={styles.secondary} onPress={close}><Text style={styles.secondaryText}>Back to the forecast</Text></Pressable>
