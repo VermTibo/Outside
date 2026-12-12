@@ -27,6 +27,13 @@ export function packingAdvice(hour: Hour, activity: Activity) {
 }
 
 export type PlanWindow = { hour: Hour; start: number; end: number };
+/** A ranked daylight period with at least half an hour left in the next 12 hours. */
+export function bestOutdoorWindow(weather: import('./weather').Weather, now = Date.now()): PlanWindow | undefined {
+  return planWindows(weather, 'Walk', 30, now)
+    .map(window => ({ ...window, end: Math.min(window.end, now / 1000 + 12 * 3600) }))
+    .find(window => window.end - window.start >= 30 * 60);
+}
+
 export function planWindows(weather: import('./weather').Weather, activity: Activity, minutes: number, now = Date.now()): PlanWindow[] {
   const nowSeconds = now / 1000;
   if (!Number.isFinite(minutes) || minutes <= 0 || now - weather.fetchedAt > 30 * 60000) return [];

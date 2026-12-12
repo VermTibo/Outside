@@ -5,6 +5,7 @@ import { WeatherFreshness } from '@/components/weather-freshness';
 import { Disclosure } from '@/components/disclosure';
 import { useWeather } from '@/components/weather-provider';
 import { OutdoorPlanner } from '@/components/outdoor-planner';
+import { OutdoorSummary } from '@/components/outdoor-summary';
 import { OutsideMasthead } from '@/components/outside-masthead';
 import { layout, posterFont, posterTitle, softColors, surfaces } from '@/constants/surfaces';
 import { router, useFocusEffect } from 'expo-router';
@@ -22,7 +23,7 @@ import { amountLabel, probabilityLabel, condition, rainDescription, rainReading,
 const ink = '#172B49', paper = '#F4EBD3', blue = '#163DB5', acid = '#F6C749';
 
 export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 'plan' | 'sunny' }) {
-  const { displayTimezone, restored, heroWidth, setHeroWidth, showSources, setShowSources, automaticLocation, city, weather, loading, error, query, results, searching, searchMessage, showSearch, setShowSearch, selectedTime, setSelectedTime, clock, updateQuery, deviceLocation, useCurrentLocation, refresh, chooseCity, search, hours, best, selected, time, stale, level, nextForecast, today, completedActivities, daylightProgress, daylightCaption, amountChart, period, photoDay } = useWeather();
+  const { displayTimezone, restored, heroWidth, setHeroWidth, showSources, setShowSources, automaticLocation, city, weather, loading, error, query, results, searching, searchMessage, showSearch, setShowSearch, selectedTime, setSelectedTime, clock, updateQuery, deviceLocation, useCurrentLocation, refresh, chooseCity, search, hours, selected, time, stale, level, nextForecast, today, completedActivities, daylightProgress, daylightCaption, amountChart, period, photoDay } = useWeather();
   const { height, width, fontScale } = useWindowDimensions();
   const largeText = fontScale > 1.3;
   const forecastCardWidth = Math.min(Math.max(144, 144 * fontScale), Math.max(144, width - layout.gutter * 2));
@@ -96,6 +97,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       {page !== 'sunny' && stale && <Pressable accessibilityRole="button" onPress={refresh} style={styles.textButton}><Text style={styles.copy}>This weather report may be outdated. Tap to refresh.</Text></Pressable>}
       {page === 'forecast' && <>
       <TimeZoneSelector />
+      <OutdoorSummary forecast />
       <View style={styles.sectionHead}><Text style={styles.label}>RAIN & FORECAST</Text><Text style={[styles.label, styles.alignRight]}>NEXT 12 HOURS</Text></View>
       <View style={[surfaces.card, styles.window]}>
         <Text style={styles.label}>{selectedTime !== null && selected?.time === selectedTime ? 'SELECTED FORECAST PERIOD' : 'NEXT FORECAST PERIOD'}</Text>
@@ -130,10 +132,9 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       <Text style={styles.copy}>Wind is shown in km/h, not gust speed. The temperature is air temperature; the feels-like reading on Today is a separate measure when supplied.</Text>
       {weather && <Text style={styles.copy}>Report fetched {Math.max(0, Math.floor((clock - weather.fetchedAt) / 60000))} minutes ago. Source: {weather.source}. {stale ? 'This report is outdated; refresh before relying on it.' : 'Pull down to request an update.'}</Text>}
       <Text style={styles.method}>{weather?.source ?? 'OpenWeatherMap'} · Forecast probability, not a guarantee. All times in {timezoneLabel(displayTimezone)}.</Text></Disclosure>
-      {best && <Pressable accessibilityRole="button" style={styles.textButton} onPress={() => setSelectedTime(best.time)}><Text style={styles.link}>Suggested outdoor time · {period(best)}</Text></Pressable>}
 
       </>}
-      {page === 'today' && <Pressable accessibilityRole="button" onPress={() => router.navigate('/plan')} style={({ pressed }) => [styles.planLink, pressed && surfaces.pressed]}><Text style={styles.sectionTitle}>Plan some time outside</Text><Text style={styles.copy}>Find a good forecast for a walk, a ride or errands.</Text><Text style={styles.link}>Choose a time →</Text></Pressable>}
+      {page === 'today' && <OutdoorSummary />}
       {page === 'plan' && <OutdoorPlanner />}
       {page === 'forecast' && <Disclosure title="Daylight & sun times"><View style={[surfaces.card, styles.daylightCard]}>
         <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.dayIllustration}>
@@ -205,7 +206,6 @@ const styles = StyleSheet.create({
   pageTitle: { fontFamily: posterFont, fontSize: 44, fontWeight: '900', color: blue },
   pageLocationRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 16 },
   pageCity: { flex: 1, minWidth: 0, fontSize: 18, lineHeight: 26, color: ink },
-  planLink: { borderRadius: layout.radius, backgroundColor: softColors.gold, overflow: 'hidden', marginTop: 24, marginBottom: 8, padding: layout.panelPadding, gap: 12 },
   locationStatus: { borderRadius: 10, marginBottom: 20, gap: 4, paddingVertical: 10, paddingHorizontal: 12, borderLeftWidth: 3, borderColor: acid, backgroundColor: '#EEE3C8' },
   statusCopy: { color: ink, fontSize: 16, lineHeight: 22 },
   alignRight: { textAlign: 'right', marginLeft: 'auto' },

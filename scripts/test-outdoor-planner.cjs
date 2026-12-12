@@ -35,6 +35,20 @@ const now = 1800000000000;
 const start = now / 1000;
 const report = (hours, extra = {}) => ({ hours, fetchedAt: now, intervalHours: 3, sun: null, ...extra });
 const period = { ...hour, time: start + 3600, periodStart: start - 3600, periodEnd: start + 3600 };
+test('outdoor summary ranks suitable periods within twelve hours and clips the horizon', () => {
+  const later = { ...period, time: start + 11 * 3600, periodStart: start + 11 * 3600, periodEnd: start + 14 * 3600, rain: 0 };
+  const best = exported.bestOutdoorWindow(report([period, later]), now);
+  assert.equal(best.hour.time, later.time);
+  assert.equal(best.end, start + 12 * 3600);
+  assert.equal(exported.bestOutdoorWindow(report([{ ...later, periodStart: start + 12 * 3600 }]), now), undefined);
+  assert.equal(exported.bestOutdoorWindow(report([{ ...later, periodStart: start + 12 * 3600 - 60 }]), now), undefined);
+});
+test('outdoor summary never recommends stale, dark, unknown-rain or too-short periods', () => {
+  assert.equal(exported.bestOutdoorWindow(report([period], { fetchedAt: now - 31 * 60000 }), now), undefined);
+  for (const change of [{ daylight: false }, { rain: null, rainAmount: null }, { periodEnd: start + 1799 }]) {
+    assert.equal(exported.bestOutdoorWindow(report([{ ...period, ...change }]), now), undefined);
+  }
+});
 test('clips elapsed time and requires room for the whole outing', () => {
   const weather = report([period]);
   assert.equal(planWindows(weather, 'Walk', 30, now)[0].start, start);
