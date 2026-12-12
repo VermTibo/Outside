@@ -19,7 +19,8 @@ import { FocusSun } from '@/components/focus-sun';
 import { EveningReflection } from '@/components/evening-reflection';
 import { SkyQuiz } from '@/components/sky-quiz';
 import { XP_REWARDS } from '@/lib/progression';
-import { amountLabel, probabilityLabel, condition, rainDescription, rainReading, timezoneLabel } from '@/lib/weather';
+import { zonedDate } from '@/lib/timezones';
+import { amountLabel, probabilityLabel, condition, forecastWindow, rainDescription, rainReading, timezoneLabel } from '@/lib/weather';
 
 const ink = '#172B49', paper = '#F4EBD3', blue = '#163DB5', acid = '#F6C749';
 
@@ -27,6 +28,8 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
   const { displayTimezone, restored, heroWidth, setHeroWidth, showSources, setShowSources, automaticLocation, city, weather, loading, error, query, results, searching, searchMessage, showSearch, setShowSearch, selectedTime, setSelectedTime, clock, updateQuery, deviceLocation, useCurrentLocation, refresh, chooseCity, search, hours, selected, time, stale, level, nextForecast, today, completedActivities, daylightProgress, daylightCaption, amountChart, period, photoDay } = useWeather();
   const { height, width, fontScale } = useWindowDimensions();
   const largeText = fontScale > 1.3;
+  const startDate = selected && zonedDate(selected.periodStart ?? selected.time, displayTimezone);
+  const endDate = selected && zonedDate(selected.periodEnd ?? selected.time, displayTimezone);
   const forecastCardWidth = Math.min(Math.max(144, 144 * fontScale), Math.max(144, width - layout.gutter * 2));
   const homeSunnySize = Math.max(200, Math.min(290, heroWidth - 80, height * 0.33));
   const longestCityWord = Math.max(1, ...city.name.trim().split(/\s+/).map(word => word.length));
@@ -115,8 +118,8 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       <View ref={forecastHeading} onLayout={({ nativeEvent }) => { forecastTop.current = nativeEvent.layout.y; }} style={styles.sectionHead}><Text style={styles.label}>RAIN & FORECAST</Text><Text style={[styles.label, styles.alignRight]}>NEXT 12 HOURS</Text></View>
       <View style={[surfaces.card, styles.window]}>
         <Text style={styles.label}>{selectedTime !== null && selected?.time === selectedTime ? 'SELECTED FORECAST PERIOD' : 'NEXT FORECAST PERIOD'}</Text>
-        {selected && <Text style={styles.copy}>{period(selected).split(' · ')[0]}</Text>}
-        <Text style={styles.windowTime}>{selected ? period(selected).split(' · ').slice(1).join(' · ') : loading ? 'Loading forecast…' : 'No forecast yet'}</Text>
+        {selected && <Text style={styles.copy}>{startDate === endDate ? startDate : `${startDate} – ${endDate}`}</Text>}
+        <Text style={styles.windowTime}>{selected ? forecastWindow(selected, displayTimezone) : loading ? 'Loading forecast…' : 'No forecast yet'}</Text>
         {selected && <Text style={styles.windowCopy}>{condition(selected.code)} · {Math.round(selected.temperature)}°C{'\n'}Wind {Math.round(selected.wind)} km/h · {selected.daylight ? 'Daylight' : 'After dark'}</Text>}
         {selected && weather && <View style={styles.rainDetails}>
           <View style={[styles.metricColumn, largeText && styles.fullWidthMetric]}><Text style={[styles.label, styles.metricLabel]}>{selected.rain !== null ? 'PRECIPITATION CHANCE' : 'PRECIPITATION'}</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.rainValue}>{rainReading(selected)}</Text></View>
@@ -250,7 +253,7 @@ const styles = StyleSheet.create({
   cameraButton: { borderRadius: layout.radius, padding: layout.panelPadding, backgroundColor: '#F4D9B8', gap: 8, borderWidth: 0 }, cameraTitle: { ...posterTitle, fontSize: 26, lineHeight: 34, color: ink },
   error: { borderRadius: 10, borderWidth: 1, borderColor: '#AD451E', padding: 14, marginTop: 14 }, errorText: { color: '#8C3719', fontSize: 16, lineHeight: 22 },
   sectionHead: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 32, marginBottom: 16 }, window: { padding: layout.panelPadding, backgroundColor: softColors.blue, gap: 12, borderWidth: 0 }, windowTime: { fontFamily: posterFont, fontSize: 34, lineHeight: 42, letterSpacing: -0.5, color: ink }, windowCopy: { color: ink, fontSize: 16, lineHeight: 24 },
-  hours: { paddingTop: 20, paddingBottom: 10, paddingRight: 6, gap: 10 }, hour: { borderRadius: layout.radius, width: 144, paddingHorizontal: 16, paddingVertical: 20, backgroundColor: softColors.surface, borderWidth: 0, gap: 8, alignItems: 'center' }, activeHour: { backgroundColor: blue, borderColor: blue }, hourTime: { minHeight: 44, lineHeight: 22, fontSize: 16, color: ink, textAlign: 'center' }, barTrack: { height: 55, width: 32, alignItems: 'center', justifyContent: 'flex-end', marginTop: 8, marginBottom: 8, borderBottomWidth: 1, borderColor: '#B4B9AA' }, rain: { fontSize: 16, fontWeight: '600', color: blue }, legend: { fontSize: 16, lineHeight: 22, color: '#686C61', marginTop: 12 }, method: { color: '#686C61', fontSize: 16, lineHeight: 22, marginTop: 16, marginBottom: 25 },
+  hours: { paddingTop: 20, paddingBottom: 10, paddingRight: 6, gap: 10 }, hour: { borderRadius: layout.radius, width: 144, paddingHorizontal: 16, paddingVertical: 20, backgroundColor: softColors.surface, borderWidth: 0, gap: 8, alignItems: 'center' }, activeHour: { backgroundColor: blue, borderColor: blue }, hourTime: { flexGrow: 1, minHeight: 44, lineHeight: 22, fontSize: 16, color: ink, textAlign: 'center' }, barTrack: { height: 55, width: 32, alignItems: 'center', justifyContent: 'flex-end', marginTop: 8, marginBottom: 8, borderBottomWidth: 1, borderColor: '#B4B9AA' }, rain: { fontSize: 16, fontWeight: '600', color: blue }, legend: { fontSize: 16, lineHeight: 22, color: '#686C61', marginTop: 12 }, method: { color: '#686C61', fontSize: 16, lineHeight: 22, marginTop: 16, marginBottom: 25 },
   daylightCard: { borderRadius: layout.radius, padding: 0, paddingTop: 8, backgroundColor: 'transparent', borderWidth: 0, marginBottom: 8, gap: 16 }, sunTime: { fontFamily: posterFont, fontSize: 36, lineHeight: 44, color: blue, letterSpacing: -1, fontVariant: ['tabular-nums'], marginTop: 8 },
   footer: { marginTop: 24, borderTopWidth: 1, borderColor: softColors.border, paddingTop: 12 }, footerBrand: { color: blue, fontSize: 27, fontWeight: '900', letterSpacing: -1.5, marginBottom: 10 },
 });
