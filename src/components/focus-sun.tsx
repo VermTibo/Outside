@@ -1,3 +1,4 @@
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { completedRub, newRubTrace, startsRub, traceRub } from '@/lib/sunny-rub';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
@@ -30,18 +31,17 @@ export function FocusSun({ level: suppliedLevel = 0, size = 200 }: { level?: num
   const [greet] = useState(() => new Animated.Value(0));
   const [reaction] = useState(() => new Animated.Value(0));
   const reactionAnimation = useRef<Animated.CompositeAnimation | null>(null);
-  const [reduceMotion, setReduceMotion] = useState(true);
+  const reduceMotion = useReducedMotion();
+  const [greeting, setGreeting] = useState(false);
+  const happyFace = greeting || (reduceMotion && rubbed);
   const [foreground, setForeground] = useState(AppState.currentState == null || AppState.currentState === 'active');
   const [focused, setFocused] = useState(false);
   useFocusEffect(useCallback(() => { setFocused(true); return () => setFocused(false); }, []));
   const moving = focused && foreground && !reduceMotion;
 
   useEffect(() => {
-    let active = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (active) setReduceMotion(value); }).catch(() => {});
-    const accessibility = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
     const app = AppState.addEventListener('change', state => setForeground(state === 'active'));
-    return () => { active = false; accessibility.remove(); app.remove(); };
+    return () => app.remove();
   }, []);
 
   useEffect(() => {
@@ -135,8 +135,16 @@ export function FocusSun({ level: suppliedLevel = 0, size = 200 }: { level?: num
     });
   }, [focused, foreground, moving, rubGlow, rubTilt, affection, reaction]);
 
+  function petSunny() {
+    setGreeting(true);
+    AccessibilityInfo.announceForAccessibility('Sunny is smiling.');
+  }
+
   function sayHello() {
-    if (!moving || rubbing.current) return;
+    if (!focused || !foreground || rubbing.current) return;
+    if (reduceMotion) { petSunny(); return; }
+    setGreeting(false);
+    AccessibilityInfo.announceForAccessibility('Sunny says hello.');
     reactionAnimation.current?.stop();
     reaction.setValue(0);
     // Anticipation, lift-off, a soft landing, then settle. Endpoints share the same pose.
@@ -149,7 +157,7 @@ export function FocusSun({ level: suppliedLevel = 0, size = 200 }: { level?: num
   const keyframes = [0, 1, 2, 3, 4];
   const delight = reaction.interpolate({ inputRange: keyframes, outputRange: [0, 0.25, 1, 0.6, 0] });
   const lift = reaction.interpolate({ inputRange: keyframes, outputRange: [0, 7, -24, 3, 0] });
-  return <View {...rubResponder.panHandlers}><Pressable accessibilityRole="button" accessibilityLabel={`Sunny, level ${level}`} accessibilityHint="Tap for a hop, or gently rub back and forth for happy eyes and little hearts" onPress={sayHello} style={[styles.scene, { width: displaySize, height: displaySize * 1.2 }]}>
+  return <View {...rubResponder.panHandlers}><Pressable accessibilityRole="button" accessibilityLabel={`Sunny, level ${level}`} accessibilityHint={reduceMotion ? 'Activate for a smile' : 'Activate to say hello, or use the Pet Sunny action for a smile'} accessibilityActions={[{ name: 'pet', label: 'Pet Sunny' }]} onAccessibilityAction={({ nativeEvent }) => { if (nativeEvent.actionName === 'pet') petSunny(); }} onPress={sayHello} style={[styles.scene, { width: displaySize, height: displaySize * 1.2 }]}>
     {({ pressed }) => <View style={[styles.drawing, { transform: [{ scale: displaySize / 200 }] }]}>
       <Animated.View pointerEvents="none" style={[styles.ground, { opacity: breathe.interpolate({ inputRange: [0, 1], outputRange: [0.17, 0.12] }), transform: [{ scaleX: reaction.interpolate({ inputRange: keyframes, outputRange: [1, 1.08, 0.6, 1.1, 1] }) }] }]} />
       <Animated.View pointerEvents="none" style={[styles.rubHalo, { opacity: rubGlow, transform: [{ scale: rubGlow.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1.15] }) }] }]} />
@@ -185,13 +193,13 @@ export function FocusSun({ level: suppliedLevel = 0, size = 200 }: { level?: num
           <View style={styles.head}>
             <View style={styles.lightSide} /><View style={styles.foreheadShine} />
             <Animated.View style={[styles.face, { transform: [{ translateX: Animated.multiply(look, rubGlow.interpolate({ inputRange: [0, 1], outputRange: [3, 0] })) }] }]}>
-              <Animated.View style={[styles.eyes, { opacity: reduceMotion && rubbed ? 0 : rubGlow.interpolate({ inputRange: [0, 0.65, 1], outputRange: [1, 0, 0] }) }]}>
+              <Animated.View style={[styles.eyes, { opacity: happyFace ? 0 : rubGlow.interpolate({ inputRange: [0, 0.65, 1], outputRange: [1, 0, 0] }) }]}>
                 {[0, 1].map(i => <Animated.View key={i} style={[styles.eye, { transform: [{ scaleY: blink }] }]}><View style={styles.eyeShine} /></Animated.View>)}
               </Animated.View>
-              <Animated.View style={[styles.happyEyes, { opacity: reduceMotion && rubbed ? 1 : rubGlow }]}><View style={styles.happyEye} /><View style={styles.happyEye} /></Animated.View>
-              <Animated.View style={[styles.rubCheeks, { opacity: reduceMotion && rubbed ? 1 : rubGlow }]}><View style={styles.rubBlush} /><View style={styles.rubBlush} /></Animated.View>
+              <Animated.View style={[styles.happyEyes, { opacity: happyFace ? 1 : rubGlow }]}><View style={styles.happyEye} /><View style={styles.happyEye} /></Animated.View>
+              <Animated.View style={[styles.rubCheeks, { opacity: happyFace ? 1 : rubGlow }]}><View style={styles.rubBlush} /><View style={styles.rubBlush} /></Animated.View>
               <View style={styles.nose} />
-              <Animated.View style={[styles.smile, { transform: [{ scaleX: pressed || (reduceMotion && rubbed) ? 1.3 : rubGlow.interpolate({ inputRange: [0, 1], outputRange: [1, 1.3] }) }, { scaleY: reaction.interpolate({ inputRange: keyframes, outputRange: [1, 1, 1.4, 1.1, 1] }) }] }]} />
+              <Animated.View style={[styles.smile, { transform: [{ scaleX: pressed || happyFace ? 1.3 : rubGlow.interpolate({ inputRange: [0, 1], outputRange: [1, 1.3] }) }, { scaleY: reaction.interpolate({ inputRange: keyframes, outputRange: [1, 1, 1.4, 1.1, 1] }) }] }]} />
               {level >= 2 && <View style={styles.cheeks}><View style={styles.cheek} /><View style={styles.cheek} /></View>}
             </Animated.View>
           </View>

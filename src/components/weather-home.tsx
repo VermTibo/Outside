@@ -159,7 +159,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
         <View style={styles.sunnyStage}>
           <View style={styles.sunnyCharacter}><FocusSun level={level} size={260} /></View>
         </View>
-        <Text style={styles.sunnyHint}>Tap for a hop. Rub gently for a smile.</Text>
+        <Text style={styles.sunnyHint}>Tap to say hello. Rub gently for a smile.</Text>
       </View>
       <CharacterProgress />
       <View style={styles.sectionHead}><Text style={styles.label}>SUNNY’S ACTIVITIES</Text><Text style={[styles.label, styles.alignRight]}>{completedActivities}/3 DAILY REWARDS</Text></View>

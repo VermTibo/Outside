@@ -1,26 +1,21 @@
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export function LoadingScreen() {
   const [rise] = useState(() => new Animated.Value(0));
+  const reducedMotion = useReducedMotion();
   useEffect(() => {
-    let active = true;
-    let animation: Animated.CompositeAnimation | undefined;
-    function animate(reduced: boolean) {
-      animation?.stop();
-      rise.setValue(0);
-      if (reduced || !active) return;
-      animation = Animated.loop(Animated.sequence([
-        Animated.timing(rise, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web', isInteraction: false }),
-        Animated.timing(rise, { toValue: 0, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web', isInteraction: false }),
-      ]));
-      animation.start();
-    }
-    void AccessibilityInfo.isReduceMotionEnabled().then(animate).catch(() => {});
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', animate);
-    return () => { active = false; animation?.stop(); subscription.remove(); };
-  }, [rise]);
+    rise.setValue(0);
+    if (reducedMotion) return;
+    const animation = Animated.loop(Animated.sequence([
+      Animated.timing(rise, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web', isInteraction: false }),
+      Animated.timing(rise, { toValue: 0, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web', isInteraction: false }),
+    ]));
+    animation.start();
+    return () => { animation.stop(); rise.setValue(0); };
+  }, [rise, reducedMotion]);
 
   return <SafeAreaView style={styles.safe} accessibilityViewIsModal>
     <ScrollView contentContainerStyle={styles.poster}>
