@@ -11,8 +11,8 @@ import { OutsideMasthead } from '@/components/outside-masthead';
 import { layout, posterFont, posterTitle, softColors, surfaces } from '@/constants/surfaces';
 import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { type ComponentRef, useCallback, useRef, useState } from 'react';
+import { ActivityIndicator, Linking, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CharacterProgress } from '@/components/character-progress';
 import { FocusSun } from '@/components/focus-sun';
@@ -34,6 +34,19 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
   const isHome = page === 'today';
   const insets = useSafeAreaInsets();
   const sceneHeight = useRef(Infinity);
+  const pageScroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const forecastHeading = useRef<ComponentRef<typeof View>>(null);
+  const forecastTop = useRef(0);
+  const hourStrip = useRef<ComponentRef<typeof ScrollView>>(null);
+  function showForecast(time: number) {
+    setSelectedTime(time);
+    const reveal = (y: number) => pageScroll.current?.scrollTo({ y: Math.max(0, y - 16), animated: false });
+    // Web layout events only track size, so remeasure after the summary changes height.
+    if (Platform.OS === 'web') forecastHeading.current?.measure((_, y) => reveal(y));
+    else reveal(forecastTop.current);
+    const index = hours.findIndex(hour => hour.time === time);
+    if (index >= 0) hourStrip.current?.scrollTo({ x: index * (forecastCardWidth + 10), animated: false });
+  }
   const [homeCloudTop, setHomeCloudTop] = useState(320);
   const [weatherBehindStatusBar, setWeatherBehindStatusBar] = useState(true);
   useFocusEffect(useCallback(() => {
@@ -64,7 +77,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
   </>;
 
   return <SafeAreaView edges={isHome ? ['left', 'right'] : ['top', 'left', 'right']} style={styles.safe}>
-    <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="never" contentContainerStyle={[styles.page, isHome && styles.homePage]} scrollEventThrottle={32}
+    <ScrollView ref={pageScroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="never" contentContainerStyle={[styles.page, isHome && styles.homePage]} scrollEventThrottle={32}
       onScroll={isHome ? ({ nativeEvent }) => setWeatherBehindStatusBar(nativeEvent.contentOffset.y < sceneHeight.current - insets.top) : undefined}
       refreshControl={<RefreshControl refreshing={loading && weather !== null} onRefresh={refresh} tintColor={isHome ? paper : blue} progressViewOffset={isHome ? insets.top : 0} />}>
       {!isHome && locationControls}
@@ -98,8 +111,8 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       {page !== 'sunny' && stale && <Pressable accessibilityRole="button" onPress={refresh} style={styles.textButton}><Text style={styles.copy}>This weather report may be outdated. Tap to refresh.</Text></Pressable>}
       {page === 'forecast' && <>
       <TimeZoneSelector />
-      <OutdoorSummary forecast />
-      <View style={styles.sectionHead}><Text style={styles.label}>RAIN & FORECAST</Text><Text style={[styles.label, styles.alignRight]}>NEXT 12 HOURS</Text></View>
+      <OutdoorSummary onShowForecast={showForecast} />
+      <View ref={forecastHeading} onLayout={({ nativeEvent }) => { forecastTop.current = nativeEvent.layout.y; }} style={styles.sectionHead}><Text style={styles.label}>RAIN & FORECAST</Text><Text style={[styles.label, styles.alignRight]}>NEXT 12 HOURS</Text></View>
       <View style={[surfaces.card, styles.window]}>
         <Text style={styles.label}>{selectedTime !== null && selected?.time === selectedTime ? 'SELECTED FORECAST PERIOD' : 'NEXT FORECAST PERIOD'}</Text>
         {selected && <Text style={styles.copy}>{period(selected).split(' · ')[0]}</Text>}
@@ -111,7 +124,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
         </View>}
       </View>
       {!!hours.length && <>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hours}>
+        <ScrollView ref={hourStrip} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hours}>
           {hours.map((hour) => {
             const active = selected?.time === hour.time;
             const chartValue = amountChart ? hour.rainAmount : hour.rain;
@@ -123,7 +136,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
             </Pressable>;
           })}
         </ScrollView>
-        {selectedTime !== null && <Pressable accessibilityRole="button" onPress={() => setSelectedTime(null)} style={styles.textButton}><Text style={styles.link}>Next forecast</Text></Pressable>}
+        {selectedTime !== null && <Pressable accessibilityRole="button" onPress={() => { setSelectedTime(null); hourStrip.current?.scrollTo({ x: 0, animated: false }); }} style={styles.textButton}><Text style={styles.link}>Next forecast</Text></Pressable>}
       </>}
       <Text style={styles.copy}>Select a period for details.</Text>
       {selected && <Disclosure title="What these numbers mean">{forecastExplanation(selected).slice(1).map(text => <Text key={text} style={styles.copy}>{text}</Text>)}</Disclosure>}

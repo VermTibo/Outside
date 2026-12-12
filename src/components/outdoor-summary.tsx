@@ -6,22 +6,27 @@ import { zonedRange } from '@/lib/timezones';
 import { rainDescription, timezoneLabel } from '@/lib/weather';
 import { useWeather } from './weather-provider';
 
-export function OutdoorSummary({ forecast = false }: { forecast?: boolean }) {
-  const { weather, clock, stale, loading, displayTimezone, setSelectedTime, refresh } = useWeather();
+export function OutdoorSummary({ onShowForecast }: { onShowForecast?: (time: number) => void }) {
+  const { weather, clock, stale, loading, displayTimezone, refresh } = useWeather();
   const window = weather && !stale ? bestOutdoorWindow(weather, clock) : undefined;
   return <View style={styles.card}>
     <Text accessibilityRole="header" style={styles.title}>{window ? 'Best time outside' : 'Time outside'}</Text>
     {window ? <>
       <Text style={styles.time}>{zonedRange(window.start, window.end, displayTimezone)}</Text>
-      <Text style={styles.copy}>{rainDescription(window.hour)} · wind {Math.round(window.hour.wind)} km/h · {Math.round(window.hour.temperature)}°C</Text>
-      <Text style={styles.copy}>Best match for a walk in the next 12 hours, based on daylight, rain, wind and temperature. Times in {timezoneLabel(displayTimezone)}.</Text>
+      <View>
+        <Text style={styles.copy}>{Math.round(window.hour.temperature)}°C · Wind {Math.round(window.hour.wind)} km/h</Text>
+        <Text style={styles.copy}>{rainDescription(window.hour)}</Text>
+      </View>
+      <Text style={styles.copy}>For a walk in the next 12 hours{!onShowForecast && ` · ${timezoneLabel(displayTimezone)}`}</Text>
     </> : <Text style={styles.copy}>{stale ? 'Refresh the weather for an up-to-date suggestion.' : !weather ? loading ? 'Checking the forecast…' : 'Refresh the weather to find a time outside.' : 'No suitable daylight window for a 30-minute walk in the next 12 hours. The planner has more times and activities.'}</Text>}
     <Pressable accessibilityRole="button" disabled={(!weather || stale) && loading} accessibilityState={{ disabled: (!weather || stale) && loading }} onPress={() => {
       if (!weather || stale) refresh();
-      else if (forecast && window) setSelectedTime(window.hour.time);
+      else if (onShowForecast && window) {
+        onShowForecast(window.hour.time);
+      }
       else router.navigate('/plan');
     }} style={({ pressed }) => [styles.action, pressed && surfaces.pressed]}>
-      <Text style={styles.link}>{!weather || stale ? loading ? 'Updating…' : 'Refresh weather' : forecast && window ? 'View forecast details' : 'Plan some time outside →'}</Text>
+      <Text style={styles.link}>{!weather || stale ? loading ? 'Updating…' : 'Refresh weather' : onShowForecast && window ? 'View forecast details' : 'Plan some time outside →'}</Text>
     </Pressable>
   </View>;
 }
