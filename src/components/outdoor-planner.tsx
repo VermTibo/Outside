@@ -1,19 +1,17 @@
 import { TimeZoneSelector } from './time-zone-selector';
 import { zonedRange } from '@/lib/timezones';
 import { Disclosure } from '@/components/disclosure';
-import { useState } from 'react';
+import { usePlannerPreferences } from '@/hooks/use-planner-preferences';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { layout, posterFont, posterTitle, softColors } from '@/constants/surfaces';
-import { planWindows, plannerExplanation, packingAdvice, outingTiming, planningReasons, type Activity } from '@/lib/outdoor-planner';
+import { planWindows, plannerExplanation, packingAdvice, outingTiming, planningReasons } from '@/lib/outdoor-planner';
 import { condition, localTime, rainReading, timezoneLabel } from '@/lib/weather';
 import { useWeather } from './weather-provider';
 
 export function OutdoorPlanner() {
   const { fontScale } = useWindowDimensions();
-  const [activity, setActivity] = useState<Activity>('Walk');
-  const [minutes, setMinutes] = useState(30);
-  const [order, setOrder] = useState<'Best weather' | 'Soonest'>('Best weather');
+  const { activity, minutes, order, ready, message, update } = usePlannerPreferences();
   const { displayTimezone, weather, clock, loading, stale, refresh, setSelectedTime } = useWeather();
   const windows = weather && !stale ? planWindows(weather, activity, minutes, clock) : [];
   if (order === 'Soonest') windows.sort((a, b) => a.start - b.start);
@@ -27,14 +25,16 @@ export function OutdoorPlanner() {
   return <View style={styles.root}>
     <View><Text style={styles.eyebrow}>Next 24 hours</Text><TimeZoneSelector /></View>
     <View style={styles.field}><Text style={styles.eyebrow}>Activity</Text>
-    <View style={[styles.choices, fontScale > 1.3 && styles.stackedChoices]}>{(['Walk', 'Cycle', 'Errands'] as const).map((item) => <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected: activity === item }} onPress={() => setActivity(item)} style={[styles.choice, fontScale > 1.3 && styles.largeChoice, activity === item && styles.chosen]}><Text style={[styles.choiceText, activity === item && styles.chosenText]}>{item}</Text></Pressable>)}</View>
+    <View style={[styles.choices, fontScale > 1.3 && styles.stackedChoices]}>{(['Walk', 'Cycle', 'Errands'] as const).map((item) => <Pressable key={item} accessibilityRole="button" disabled={!ready} accessibilityState={{ selected: activity === item, disabled: !ready }} onPress={() => update({ activity: item })} style={[styles.choice, fontScale > 1.3 && styles.largeChoice, activity === item && styles.chosen]}><Text style={[styles.choiceText, activity === item && styles.chosenText]}>{item}</Text></Pressable>)}</View>
     </View>
     <View style={styles.field}><Text style={styles.eyebrow}>Duration</Text>
-    <View style={[styles.choices, fontScale > 1.3 && styles.stackedChoices]}>{[15, 30, 60].map(value => <Pressable key={value} accessibilityRole="button" accessibilityLabel={`${value} minute outing`} accessibilityState={{ selected: minutes === value }} onPress={() => setMinutes(value)} style={[styles.choice, fontScale > 1.3 && styles.largeChoice, minutes === value && styles.chosen]}><Text style={[styles.choiceText, minutes === value && styles.chosenText]}>{value} min</Text></Pressable>)}</View>
+    <View style={[styles.choices, fontScale > 1.3 && styles.stackedChoices]}>{([15, 30, 60] as const).map(value => <Pressable key={value} accessibilityRole="button" accessibilityLabel={`${value} minute outing`} disabled={!ready} accessibilityState={{ selected: minutes === value, disabled: !ready }} onPress={() => update({ minutes: value })} style={[styles.choice, fontScale > 1.3 && styles.largeChoice, minutes === value && styles.chosen]}><Text style={[styles.choiceText, minutes === value && styles.chosenText]}>{value} min</Text></Pressable>)}</View>
     </View>
     <View style={styles.field}><Text style={styles.eyebrow}>Sort by</Text>
-    <View style={[styles.choices, fontScale > 1.3 && styles.stackedChoices]}>{(['Best weather', 'Soonest'] as const).map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: order === value }} onPress={() => setOrder(value)} style={[styles.choice, fontScale > 1.3 && styles.largeChoice, order === value && styles.chosen]}><Text style={[styles.choiceText, order === value && styles.chosenText]}>{value}</Text></Pressable>)}</View>
+    <View style={[styles.choices, fontScale > 1.3 && styles.stackedChoices]}>{(['Best weather', 'Soonest'] as const).map(value => <Pressable key={value} accessibilityRole="button" disabled={!ready} accessibilityState={{ selected: order === value, disabled: !ready }} onPress={() => update({ order: value })} style={[styles.choice, fontScale > 1.3 && styles.largeChoice, order === value && styles.chosen]}><Text style={[styles.choiceText, order === value && styles.chosenText]}>{value}</Text></Pressable>)}</View>
     </View>
+    {!ready && <Text style={styles.copy}>Restoring your choices…</Text>}
+    {!!message && <Text accessibilityLiveRegion="polite" style={styles.copy}>{message}</Text>}
     <View style={styles.ticket} accessibilityLiveRegion="polite">
       <Text style={styles.eyebrow}>{best ? (order === 'Soonest' ? 'FIRST MATCH · ' : 'BEST MATCH · ') + activity.toUpperCase() : 'OUTDOOR OUTLOOK'}</Text>
       {best ? <View>
