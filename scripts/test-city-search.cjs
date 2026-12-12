@@ -74,3 +74,16 @@ test('choosing a city closes search, dismisses the keyboard and persists across 
   try { await settle(); assert.equal(reopened.render().city.name, 'Antwerp'); assert.equal(reopened.render().automaticLocation, false); }
   finally { reopened.cleanup(); }
 });
+
+test('city results keep distinct places at the same coordinates and remove exact duplicates', async () => {
+  const exports = {};
+  const village = { name: 'Village of Antwerp', country: 'US', state: 'New York', lat: 44.199436, lon: -75.60688 };
+  vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/app/api/cities+api.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText,
+    { exports, URL, URLSearchParams, Response, require: () => ({ openWeather: async () => [village, { ...village, name: 'Town of Antwerp' }, { ...village }], serviceError: error => { throw error; } }) });
+  const response = await exports.GET(new Request('https://outside.test/api/cities?q=Antwerp'));
+  const cities = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(cities.length, 2);
+  assert.equal(new Set(cities.map(city => city.id)).size, 2);
+  assert.deepEqual(cities.map(city => city.name), ['Village of Antwerp', 'Town of Antwerp']);
+});
