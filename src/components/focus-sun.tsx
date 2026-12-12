@@ -1,3 +1,5 @@
+import { useCollection } from './collection-provider';
+import { wears } from '@/lib/collection';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { completedRub, newRubTrace, startsRub, traceRub } from '@/lib/sunny-rub';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -11,7 +13,9 @@ const timing = (value: Animated.Value, toValue: number, duration: number) => Ani
 const accents = ['#365B77', '#577363', '#84657D', '#407D87'];
 
 /** One coordinate system keeps the hat, cape and shoes attached during every gesture. */
-export function FocusSun({ level: suppliedLevel = 0, size = 200, outfit = 'plain' }: { level?: number; size?: number; outfit?: 'plain' | 'scarf' | 'sunglasses' | 'raincoat' }) {
+export function FocusSun({ level: suppliedLevel = 0, size = 200, outfit: suggested = 'plain' }: { level?: number; size?: number; outfit?: 'plain' | 'scarf' | 'sunglasses' | 'raincoat' }) {
+  const { data: { hidden } } = useCollection();
+  const outfit = hidden.includes(0) ? 'plain' : suggested;
   const coat = outfit === 'raincoat';
   const displaySize = Number.isFinite(size) ? Math.max(120, Math.min(400, size)) : 200;
   const level = Number.isFinite(suppliedLevel) ? Math.max(0, Math.floor(suppliedLevel)) : 0;
@@ -174,20 +178,20 @@ export function FocusSun({ level: suppliedLevel = 0, size = 200, outfit = 'plain
         { scaleY: reaction.interpolate({ inputRange: keyframes, outputRange: [1, 0.94, 1.04, 0.96, 1] }) },
       ] }]}>
         {[-1, 1].map(side => <Animated.View key={side} style={[styles.greetingDash, { left: side < 0 ? 8 : 164, opacity: delight, transform: [{ rotate: `${side * 28}deg` }, { translateY: Animated.multiply(delight, -8) }] }]} />)}
-        {level >= 5 && <Animated.View style={[styles.cape, { transformOrigin: '50% 0%', transform: [{ rotate: breathe.interpolate({ inputRange: [0, 1], outputRange: ['-4deg', '7deg'] }) }] }]}><View style={styles.capeSeam} /></Animated.View>}
+        {wears(level, 5, hidden) && <Animated.View style={[styles.cape, { transformOrigin: '50% 0%', transform: [{ rotate: breathe.interpolate({ inputRange: [0, 1], outputRange: ['-4deg', '7deg'] }) }] }]}><View style={styles.capeSeam} /></Animated.View>}
         {[0, 1].map(side => <Animated.View key={side} style={[styles.leg, { left: side ? 103 : 66, transformOrigin: '50% 0%', transform: [{ rotate: Animated.add(breathe, delight).interpolate({ inputRange: [0, 2], outputRange: side ? ['-4deg', '-22deg'] : ['4deg', '22deg'] }) }] }]}>
           <View style={styles.sock} />
-          {level >= 3 ? <View style={[styles.shoe, side === 1 && styles.rightShoe]}><View style={styles.shoeUpper} /><View style={styles.shoeSeam} /></View> : <View style={styles.bareFoot} />}
+          {wears(level, 3, hidden) ? <View style={[styles.shoe, side === 1 && styles.rightShoe]}><View style={styles.shoeUpper} /><View style={styles.shoeSeam} /></View> : <View style={styles.bareFoot} />}
         </Animated.View>)}
-        <View style={[styles.torso, { backgroundColor: coat ? '#137D85' : level >= 6 ? accent : '#E9AE3C' }]}>
-          {coat ? <View style={styles.zip}><View style={styles.pull} /></View> : level >= 6 && <View style={styles.outfit}><View style={styles.outfitStripe} /><View style={styles.outfitStripe} /><View style={styles.outfitButton} /></View>}
+        <View style={[styles.torso, { backgroundColor: coat ? '#137D85' : wears(level, 6, hidden) ? accent : '#E9AE3C' }]}>
+          {coat ? <View style={styles.zip}><View style={styles.pull} /></View> : wears(level, 6, hidden) && <View style={styles.outfit}><View style={styles.outfitStripe} /><View style={styles.outfitStripe} /><View style={styles.outfitButton} /></View>}
         </View>
         {[0, 1].map(side => <Animated.View key={side} style={[styles.arm, { left: side ? 118 : 56, zIndex: side ? 6 : 3, transform: [{ rotate: side ? Animated.add(greet, delight).interpolate({ inputRange: [0, 1, 2], outputRange: ['-25deg', '-135deg', '-150deg'] }) : breathe.interpolate({ inputRange: [0, 1], outputRange: ['22deg', '34deg'] }) }] }]}><View style={styles.hand} /></Animated.View>)}
         <Animated.View style={[styles.headGroup, { transform: [{ rotate: Animated.multiply(look, rubGlow.interpolate({ inputRange: [0, 1], outputRange: [1, 0] })).interpolate({ inputRange: [-1, 0, 1], outputRange: ['-5deg', '0deg', '5deg'] }) }] }]}>
           <Animated.View style={[styles.rayRing, { transform: [{ rotate: breathe.interpolate({ inputRange: [0, 1], outputRange: ['-3deg', '3deg'] }) }] }]}>
             {Array.from({ length: 10 }, (_, i) => {
               // Keep rays clear of the hat and neck, so accessories never intersect them.
-              if ((level >= 4 && [9, 0, 1].includes(i)) || [4, 5, 6].includes(i)) return null;
+              if ((wears(level, 4, hidden) && [9, 0, 1].includes(i)) || [4, 5, 6].includes(i)) return null;
               return <View key={i} style={[styles.ray, { backgroundColor: i % 2 ? '#EBA842' : '#F6C964', transform: [{ translateX: Math.sin(i * Math.PI / 5) * 65 }, { translateY: -Math.cos(i * Math.PI / 5) * 62 }, { rotate: `${i * 36 + 45}deg` }] }]} />;
             })}
           </Animated.View>
@@ -204,12 +208,12 @@ export function FocusSun({ level: suppliedLevel = 0, size = 200, outfit = 'plain
               {outfit === 'sunglasses' && !happyFace && <Animated.View style={[styles.glasses, { opacity: rubGlow.interpolate({ inputRange: [0, 0.6], outputRange: [1, 0], extrapolate: 'clamp' }) }]}>
                 <View style={styles.bridge} />{[0, 1].map(side => <View key={side} style={styles.lens}><View style={styles.glint} /></View>)}
               </Animated.View>}
-              {level >= 2 && <View style={styles.cheeks}><View style={styles.cheek} /><View style={styles.cheek} /></View>}
+              {wears(level, 2, hidden) && <View style={styles.cheeks}><View style={styles.cheek} /><View style={styles.cheek} /></View>}
             </Animated.View>
           </View>
           {outfit === 'scarf' && <View style={styles.scarf}><View style={styles.tail} /></View>}
           {coat && <View style={styles.collar} />}
-          {level >= 4 && <View style={styles.hat}><View style={[styles.hatCrown, { backgroundColor: accent }]}><View style={styles.hatStitch} /></View><View style={[styles.hatBrim, { backgroundColor: accent }]} /><View style={styles.hatPin} /></View>}
+          {wears(level, 4, hidden) && <View style={styles.hat}><View style={[styles.hatCrown, { backgroundColor: accent }]}><View style={styles.hatStitch} /></View><View style={[styles.hatBrim, { backgroundColor: accent }]} /><View style={styles.hatPin} /></View>}
         </Animated.View>
       </Animated.View>
     </View>}
