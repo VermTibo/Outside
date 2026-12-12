@@ -1,3 +1,4 @@
+import { WeekForecast } from '@/components/week-forecast';
 import { forecastExplanation } from '@/lib/forecast-explanation';
 import { TimeZoneSelector } from '@/components/time-zone-selector';
 import { WeatherBackdrop } from '@/components/weather-backdrop';
@@ -143,6 +144,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
         {selectedTime !== null && <Pressable accessibilityRole="button" onPress={() => { setSelectedTime(null); hourStrip.current?.scrollTo({ x: 0, animated: false }); }} style={styles.textButton}><Text style={styles.link}>Next forecast</Text></Pressable>}
       </>}
       <Text style={styles.copy}>Select a period for details.</Text>
+      {restored && <WeekForecast key={[city.latitude, city.longitude, weather?.fetchedAt, weather && zonedDate(clock / 1000, weather.timezone)].join('/')} latitude={city.latitude} longitude={city.longitude} />}
       {selected && <Disclosure title="What these numbers mean">{forecastExplanation(selected).slice(1).map(text => <Text key={text} style={styles.copy}>{text}</Text>)}</Disclosure>}
       <Disclosure title="Understanding the forecast"><Text style={styles.legend}>{weather?.source === 'MET Norway' ? 'PRECIPITATION · MM PER PERIOD · BARS CAPPED AT 5 MM' : 'BAR HEIGHT = PRECIPITATION CHANCE'}</Text>
       <Text style={styles.copy}>Taller bars mean {amountChart ? 'more predicted precipitation, capped at 5 mm' : 'a higher chance of precipitation'}. A dash means data is missing.</Text>
