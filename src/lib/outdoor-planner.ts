@@ -58,6 +58,19 @@ export function planWindows(weather: import('./weather').Weather, activity: Acti
   });
 }
 
+// Schedule only a forecast transition, never an invented minute when rain will stop.
+export function dryWalkAfterRain(weather: import('./weather').Weather, now: number) {
+  if (weather.observed && now - weather.current.time * 1000 > 3600000) return;
+  const wet = (code: number) => code >= 200 && code < 600;
+  const upcoming = planWindows(weather, 'Walk', 30, now)
+    .filter(period => period.start * 1000 > now && period.start * 1000 <= now + 6 * 3600000)
+    .sort((a, b) => a.start - b.start);
+  return upcoming.find(period => wet(weather.current.code) || weather.hours.some(hour => {
+    const end = hour.periodEnd ?? hour.time + weather.intervalHours * 3600;
+    return end * 1000 > now && end <= period.start && (wet(hour.code) || (hour.rain ?? 0) >= 60 || (hour.rainAmount ?? 0) >= 1);
+  }));
+}
+
 export function plannerExplanation(hours: Hour[], activity: Activity): string {
   if (!hours.length) return 'No upcoming forecast periods are available. Try refreshing the weather.';
   if (!hours.some(hour => hour.daylight)) return 'No daylight periods are available in the next 24 hours.';

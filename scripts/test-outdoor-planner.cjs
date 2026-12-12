@@ -5,6 +5,19 @@ const vm = require('node:vm');
 const ts = require('typescript');
 const exported = {};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/lib/outdoor-planner.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: exported });
+const { dryWalkAfterRain } = exported;
+test('walk alerts follow rain, skip active periods, stale data and distant forecasts', () => {
+  const now = 1000000;
+  const dry = { time: 4600, temperature: 16, wind: 10, rain: 5, rainAmount: 0, daylight: true, code: 802 };
+  const rain = { ...dry, time: 1000, code: 500, rain: 80 };
+  const weather = { fetchedAt: now, current: { code: 800, time: 1000 }, hours: [rain, dry], intervalHours: 1 };
+  assert.equal(dryWalkAfterRain(weather, now).start, 4600);
+  assert.equal(dryWalkAfterRain({ ...weather, hours: [dry] }, now), undefined);
+  assert.equal(dryWalkAfterRain({ ...weather, hours: [rain, { ...dry, time: 25000 }] }, now), undefined);
+  assert.equal(dryWalkAfterRain({ ...weather, hours: [rain, { ...dry, daylight: false }] }, now), undefined);
+  assert.equal(dryWalkAfterRain({ ...weather, fetchedAt: now - 1900000 }, now), undefined);
+  assert.equal(dryWalkAfterRain({ ...weather, current: rain, hours: [dry] }, now).start, 4600);
+});
 const { outdoorWindows, packingAdvice } = exported;
 const hour = { time: 1000, temperature: 18, wind: 10, rain: 10, rainAmount: 0, daylight: true, code: 800 };
 test('excludes dark, severe, hot, windy and missing precipitation periods', () => {
