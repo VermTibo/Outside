@@ -1,3 +1,4 @@
+import { WalkAlertSettings } from '@/components/walk-alerts';
 import { ProfileNameEditor } from '@/components/profile-name-editor';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -40,6 +41,7 @@ export default function ProfileScreen() {
         <Pressable accessibilityRole="button" onPress={() => router.navigate('/sunny')} style={styles.sunnyButton}><Text style={styles.sunnyButtonText}>Visit Sunny</Text></Pressable>
         <ProgressSyncStatus />
       </View>
+      <WalkAlertSettings />
       <View style={styles.footer}><SignOutButton /></View>
     </ScrollView>
   </SafeAreaView>;

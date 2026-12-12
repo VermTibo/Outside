@@ -27,11 +27,11 @@ export function recordPhoto(data: Collection, time: number) {
     early: data.early || new Date(time).getHours() < 8 };
 }
 
-export type Collection = { photos: number; lastPhoto: number; early: boolean; snow: boolean; streak: Streak; cities: City[]; hidden: number[] };
+export type Collection = { alerts: boolean; photos: number; lastPhoto: number; early: boolean; snow: boolean; streak: Streak; cities: City[]; hidden: number[] };
 export function wears(level: number, unlock: number, hidden: number[]) {
   return level >= unlock && !hidden.includes(unlock);
 }
-export const empty: Collection = { photos: 0, lastPhoto: 0, early: false, snow: false, cities: [], hidden: [], streak: initial };
+export const empty: Collection = { alerts: false, photos: 0, lastPhoto: 0, early: false, snow: false, cities: [], hidden: [], streak: initial };
 
 export function cityKey(city: City) {
   return [city.latitude.toFixed(3), city.longitude.toFixed(3)].join(',');
@@ -47,7 +47,7 @@ export function restoreCollection(raw: string | null): Collection {
   const hidden = Array.isArray(value.hidden) ? value.hidden.filter((n: number) => Number.isInteger(n) && n >= 0 && n <= 6) : [];
   const history = value.streak;
   const streak = history && [history.last, history.count, history.best].every(n => Number.isSafeInteger(n) && n >= 0) ? history : initial;
-  return { cities, hidden, streak, early: value.early === true, snow: value.snow === true,
+  return { cities, hidden, streak, alerts: value.alerts === true, early: value.early === true, snow: value.snow === true,
     photos: Number.isSafeInteger(value.photos) && value.photos >= 0 ? value.photos : 0,
     lastPhoto: Number.isSafeInteger(value.lastPhoto) && value.lastPhoto >= 0 ? value.lastPhoto : 0 };
 
