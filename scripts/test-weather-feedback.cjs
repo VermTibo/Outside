@@ -12,6 +12,17 @@ function load(name) {
 }
 const zones = load('timezones'), weather = load('weather'), rub = load('sunny-rub'), plan = load('outdoor-planner'), explanation = load('forecast-explanation');
 const hour = { time: 1000, temperature: 2, wind: 18, rain: 20, rainAmount: 0.1, code: 800, daylight: true };
+test('weather age handles new reports, minute/hour boundaries and clock skew', () => {
+  const { weatherAge } = load('weather-freshness');
+  const now = 10000000;
+  assert.equal(weatherAge(now, now), 'Updated just now');
+  assert.equal(weatherAge(now + 1000, now), 'Updated just now');
+  assert.equal(weatherAge(now - 60000, now), 'Updated 1 minute ago');
+  assert.equal(weatherAge(now - 59 * 60000, now), 'Updated 59 minutes ago');
+  assert.equal(weatherAge(now - 3600000, now), 'Updated 1 hour ago');
+  assert.equal(weatherAge(now - 7200000, now), 'Updated 2 hours ago');
+  assert.equal(weatherAge(NaN, now), 'Update time unavailable');
+});
 test('timezone preferences validate and resolve location/device/custom independently', () => {
   assert.equal(zones.restoreTimeZone('bad/zone'), 'location');
   assert.equal(zones.restoreTimeZone(null), 'location');

@@ -1,6 +1,7 @@
 import { forecastExplanation } from '@/lib/forecast-explanation';
 import { TimeZoneSelector } from '@/components/time-zone-selector';
 import { WeatherBackdrop } from '@/components/weather-backdrop';
+import { WeatherFreshness } from '@/components/weather-freshness';
 import { Disclosure } from '@/components/disclosure';
 import { useWeather } from '@/components/weather-provider';
 import { OutdoorPlanner } from '@/components/outdoor-planner';
@@ -90,6 +91,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       </View>
 
       }
+      {page !== 'sunny' && <WeatherFreshness />}
       {page !== 'sunny' && !!error && <View accessibilityLiveRegion="polite" style={styles.error}><Text style={styles.errorText}>{error}{weather ? ' Showing the last fetched report.' : ''}</Text><Pressable accessibilityRole="button" onPress={refresh} style={styles.textButton}><Text style={styles.link}>Retry weather</Text></Pressable></View>}
       {page !== 'sunny' && stale && <Pressable accessibilityRole="button" onPress={refresh} style={styles.textButton}><Text style={styles.copy}>This weather report may be outdated. Tap to refresh.</Text></Pressable>}
       {page === 'forecast' && <>

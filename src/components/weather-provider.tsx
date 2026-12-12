@@ -19,6 +19,7 @@ function useWeatherModel() {
   const preferenceWrites = useRef(Promise.resolve());
   const [city, setCity] = useState<City>(BRUSSELS);
   const [weather, setWeather] = useState<Weather | null>(null);
+  const [savedReport, setSavedReport] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
@@ -46,7 +47,7 @@ function useWeatherModel() {
     Promise.all([AsyncStorage.getItem('outside.weather.v1'), AsyncStorage.getItem('outside.location-mode.v1')]).then(([raw, mode]) => {
       if (active) setAutomaticLocation(mode !== 'manual');
       const saved = restoreWeatherSnapshot(raw);
-      if (active && saved) { setCity(saved.city); setWeather(saved.weather); }
+      if (active && saved) { setCity(saved.city); setWeather(saved.weather); setSavedReport(saved.weather !== null); }
     }).catch(() => {}).finally(() => { if (active) setRestored(true); });
     return () => { active = false; };
   }, []);
@@ -59,7 +60,7 @@ function useWeatherModel() {
     const timeout = setTimeout(() => controller.abort(), 30000);
     fetchWeather(city, controller.signal).then((data) => {
       if (active) {
-        setWeather(data); setClock(Date.now()); setError('');
+        setWeather(data); setSavedReport(false); setClock(Date.now()); setError('');
         snapshotWrites.current = snapshotWrites.current.then(() => AsyncStorage.setItem('outside.weather.v1', JSON.stringify({ city, weather: data }))).catch(() => {});
       }
     }).catch((failure) => {
@@ -75,6 +76,7 @@ function useWeatherModel() {
     const clockInterval = setInterval(() => setClock(Date.now()), 60000);
     const refreshWeather = () => {
       if (AppState.currentState !== 'active') return;
+      setClock(Date.now());
       setLoading(true);
       setRevision((value) => value + 1);
     };
@@ -177,7 +179,7 @@ function useWeatherModel() {
     return `${date} · ${forecastWindow(hour, zone)}${zonedDate(end, zone) !== date ? ' (' + zonedDate(end, zone) + ')' : ''}`;
   };
 
-  return { ...timeZone, restored, heroWidth, setHeroWidth, showSources, setShowSources, automaticLocation, city, weather, loading, error, query, setQuery, results, setResults, searching, setSearching, searchMessage, setSearchMessage, showSearch, setShowSearch, selectedTime, setSelectedTime, clock, updateQuery, deviceLocation, useCurrentLocation, refresh, chooseCity, search, hours, best, selected, time, stale, level, nextForecast, today, completedActivities, daylightProgress, daylightCaption, amountChart, period, photoDay };
+  return { ...timeZone, restored, heroWidth, setHeroWidth, showSources, setShowSources, automaticLocation, city, weather, savedReport, loading, error, query, setQuery, results, setResults, searching, setSearching, searchMessage, setSearchMessage, showSearch, setShowSearch, selectedTime, setSelectedTime, clock, updateQuery, deviceLocation, useCurrentLocation, refresh, chooseCity, search, hours, best, selected, time, stale, level, nextForecast, today, completedActivities, daylightProgress, daylightCaption, amountChart, period, photoDay };
 }
 
 const WeatherContext = createContext<ReturnType<typeof useWeatherModel> | null>(null);
