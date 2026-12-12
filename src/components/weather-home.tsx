@@ -54,7 +54,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
         <Pressable accessibilityRole="button" disabled={automaticLocation && deviceLocation.locating} onPress={useCurrentLocation} style={styles.textButton}><Text style={styles.link}>{automaticLocation && deviceLocation.locating ? 'Finding your location…' : 'Use my current location'}</Text></Pressable>
         <Text style={styles.sectionTitle}>Where are you heading?</Text>
         <View style={[styles.searchRow, largeText && styles.stackedControls]}>
-          <TextInput autoFocus style={[styles.input, largeText && styles.naturalField]} value={query} onChangeText={updateQuery} placeholder="City or town" placeholderTextColor="#74786E" accessibilityLabel="City or town" autoCorrect={false} returnKeyType="search" onSubmitEditing={() => void search()} />
+          <TextInput autoFocus style={[styles.input, largeText && styles.naturalField]} value={query} onChangeText={updateQuery} placeholder="City or town" placeholderTextColor="#586475" accessibilityLabel="City or town" autoCorrect={false} returnKeyType="search" onSubmitEditing={() => void search()} />
           <Pressable accessibilityRole="button" accessibilityLabel="Search cities" style={({ pressed }) => [surfaces.button, styles.searchSubmit, pressed && surfaces.pressed]} onPress={() => void search()}>{searching ? <ActivityIndicator color={paper} /> : <Text style={styles.whiteText}>Find</Text>}</Pressable>
         </View>
         {!!searchMessage && <Text accessibilityLiveRegion="polite" style={styles.copy}>{searchMessage}</Text>}
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
   homeMetric: { flex: 1, flexBasis: 140, minWidth: 140, gap: 4 },
   homeMetricLabel: { minHeight: 22 },
   todayScene: { borderBottomLeftRadius: 56, overflow: 'hidden', padding: layout.gutter, paddingBottom: 24 },
-  todayShade: { ...StyleSheet.absoluteFill, backgroundColor: '#111D3B70', backgroundImage: 'linear-gradient(180deg, #111D3B55, #111D3B00 45%, #111D3B70)' },
+  todayShade: { ...StyleSheet.absoluteFill, backgroundColor: '#111D3BAA', backgroundImage: 'linear-gradient(180deg, #111D3B55, #111D3B00 45%, #111D3B70)' },
   todayFocalRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
   todayCharacter: { alignItems: 'center', justifyContent: 'center', marginTop: 0 },
   todayFooterLabel: { color: ink, fontSize: 16, lineHeight: 22, flexShrink: 1 },
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   sunnyShade: { ...StyleSheet.absoluteFill, backgroundColor: '#111D3B26', backgroundImage: 'linear-gradient(180deg, #111D3B66 0%, #111D3B00 32%, #111D3BBF 100%)' },
   sunnyStage: { height: 320, alignItems: 'center', justifyContent: 'center' },
   sunnyCharacter: { alignItems: 'center', justifyContent: 'center' },
-  sunnyHint: { color: paper, fontSize: 16, lineHeight: 24, textAlign: 'center', alignSelf: 'center', maxWidth: 440 },
+  sunnyHint: { backgroundColor: '#172B49', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, color: paper, fontSize: 16, lineHeight: 24, textAlign: 'center', alignSelf: 'center', maxWidth: 440 },
   pageHeading: { alignSelf: 'stretch', borderBottomWidth: 2, borderColor: blue, paddingBottom: 18, gap: 8 },
   pageTitle: { fontFamily: posterFont, fontSize: 44, fontWeight: '900', color: blue },
   pageLocationRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 16 },
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
   wordmark: { fontFamily: posterFont, fontSize: 88, lineHeight: 100, fontWeight: '900', letterSpacing: -1, color: blue, width: '100%', textAlign: 'center' },
   locationRow: { alignItems: 'flex-end', marginBottom: 8, gap: 8 }, location: { fontSize: 16, fontWeight: '600', color: ink, flexShrink: 1 },
   cityButton: { minHeight: 48, paddingVertical: 11, paddingHorizontal: 16, borderRadius: 10, borderWidth: 1, borderColor: blue, backgroundColor: softColors.surface, alignItems: 'center', justifyContent: 'center' },
-  homeCityButton: { borderColor: '#F4EBD380', backgroundColor: '#F4EBD314' },
+  homeCityButton: { borderColor: '#F4EBD380', backgroundColor: '#172B49' },
   cityButtonText: { color: blue, fontSize: 16, lineHeight: 24, fontWeight: '600' }, disabledButton: { opacity: 0.5 },
   textButton: { minHeight: 44, justifyContent: 'center' }, link: { color: blue, fontSize: 16, lineHeight: 22 }, copy: { fontSize: 16, lineHeight: 24, color: '#4B5668' }, whiteText: { color: paper },
   searchPanel: { borderRadius: layout.radius, gap: 16, padding: layout.panelPadding, marginBottom: 24, backgroundColor: softColors.surface }, sectionTitle: { fontFamily: posterFont, fontSize: 25, letterSpacing: -0.7, color: ink, ...posterTitle }, searchRow: { borderRadius: 10, overflow: 'hidden', flexDirection: 'row', borderWidth: 1, borderColor: softColors.border }, input: { flex: 1, padding: 13, fontSize: 16, color: ink, minWidth: 0 }, searchSubmit: { minHeight: 48, paddingVertical: 12, borderRadius: 0, backgroundColor: blue, minWidth: 64, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 12 }, result: { paddingVertical: 12, borderBottomWidth: 1, borderColor: '#CCD0C2', gap: 4 },
