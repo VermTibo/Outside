@@ -23,6 +23,7 @@ function cameraHarness(validate) {
     'react-native-safe-area-context': { SafeAreaView: 'SafeAreaView' },
     'expo-camera': { CameraView: 'Camera', useCameraPermissions: () => [{ granted: true }, async () => {}, async () => {}] },
     'expo-router': { router: { canGoBack: () => true, back: () => { closed = true; }, replace: () => {} }, useFocusEffect: fn => focusEffects.push(fn), useLocalSearchParams: () => ({}) },
+    '@/components/collection-provider': { useCollection: () => ({ update: () => {} }) },
     '@/components/weather-provider': { useWeather: () => ({ timeZonePreference: 'location' }) },
     '@/components/progress-provider': { useProgress: () => ({ award: kind => awards.push(kind), ready: true, message: '' }) },
     '@/lib/timezones': { resolveTimeZone: () => 'Europe/Brussels' },

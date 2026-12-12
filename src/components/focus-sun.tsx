@@ -14,7 +14,7 @@ const accents = ['#365B77', '#577363', '#84657D', '#407D87'];
 
 /** One coordinate system keeps the hat, cape and shoes attached during every gesture. */
 export function FocusSun({ level: suppliedLevel = 0, size = 200, outfit: suggested = 'plain' }: { level?: number; size?: number; outfit?: 'plain' | 'scarf' | 'sunglasses' | 'raincoat' }) {
-  const { data: { hidden } } = useCollection();
+  const { data: { hidden, streak } } = useCollection();
   const outfit = hidden.includes(0) ? 'plain' : suggested;
   const coat = outfit === 'raincoat';
   const displaySize = Number.isFinite(size) ? Math.max(120, Math.min(400, size)) : 200;
@@ -184,6 +184,7 @@ export function FocusSun({ level: suppliedLevel = 0, size = 200, outfit: suggest
           {wears(level, 3, hidden) ? <View style={[styles.shoe, side === 1 && styles.rightShoe]}><View style={styles.shoeUpper} /><View style={styles.shoeSeam} /></View> : <View style={styles.bareFoot} />}
         </Animated.View>)}
         <View style={[styles.torso, { backgroundColor: coat ? '#137D85' : wears(level, 6, hidden) ? accent : '#E9AE3C' }]}>
+          {streak.best >= 3 && <View style={styles.pin} />}
           {coat ? <View style={styles.zip}><View style={styles.pull} /></View> : wears(level, 6, hidden) && <View style={styles.outfit}><View style={styles.outfitStripe} /><View style={styles.outfitStripe} /><View style={styles.outfitButton} /></View>}
         </View>
         {[0, 1].map(side => <Animated.View key={side} style={[styles.arm, { left: side ? 118 : 56, zIndex: side ? 6 : 3, transform: [{ rotate: side ? Animated.add(greet, delight).interpolate({ inputRange: [0, 1, 2], outputRange: ['-25deg', '-135deg', '-150deg'] }) : breathe.interpolate({ inputRange: [0, 1], outputRange: ['22deg', '34deg'] }) }] }]}><View style={styles.hand} /></Animated.View>)}
@@ -240,6 +241,7 @@ const styles = StyleSheet.create({
   head: { zIndex: 1, position: 'absolute', top: 20, left: 34, width: 112, height: 112, borderTopLeftRadius: 51, borderTopRightRadius: 51, borderBottomLeftRadius: 43, borderBottomRightRadius: 43, backgroundColor: '#F1B43E', overflow: 'hidden', boxShadow: '0px 4px 0px #C68B3266' },
   lightSide: { zIndex: 0, position: 'absolute', left: -12, top: -10, width: 119, height: 116, borderRadius: 53, backgroundColor: '#FFD972', backgroundImage: 'radial-gradient(circle at 35% 24%, #FFEBA4, #FFD56A 72%)' },
   foreheadShine: { zIndex: 1, position: 'absolute', top: 13, left: 21, width: 24, height: 6, borderRadius: 5, backgroundColor: '#FFF0B6', transform: [{ rotate: '-22deg' }] },
+  pin: { position: 'absolute', zIndex: 2, top: 26, right: 11, width: 10, height: 10, borderRadius: 5, borderWidth: 1.5, borderColor: '#915D14', backgroundColor: '#FFE480' },
   zip: { alignSelf: 'center', marginTop: 16, width: 2, height: 26, backgroundColor: '#B3E8D9' },
   pull: { marginLeft: -2, marginTop: 6, width: 6, height: 7, borderRadius: 2, backgroundColor: '#FFE193' },
   collar: { position: 'absolute', zIndex: 2, top: 123, left: 58, width: 64, height: 11, borderRadius: 7, backgroundColor: '#269E9B' },

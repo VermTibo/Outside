@@ -8,6 +8,17 @@ function load(name) {
   vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/lib/' + name + '.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: result });
   return result;
 }
+const { activeDays, recordDay, empty } = load('collection');
+test('outdoor days count once across local midnight and retain the best after a gap', () => {
+  const at = (day, hour = 12) => new Date(2026, 2, day, hour).getTime();
+  const start = recordDay(empty, at(28));
+  assert.equal(recordDay(start, at(28, 22)), start);
+  const earned = recordDay(recordDay(start, at(29)), at(30));
+  assert.equal(activeDays(earned.streak, at(31)), 3);
+  assert.equal(activeDays(earned.streak, at(32)), 0);
+  assert.equal(recordDay(earned, at(32)).streak.best, 3);
+  assert.equal(recordDay(earned, at(32)).streak.count, 1);
+});
 const { wears } = load('collection');
 test('unlocks are gated by level, individually removable and backwards compatible', () => {
   assert.equal(wears(3, 4, []), false);

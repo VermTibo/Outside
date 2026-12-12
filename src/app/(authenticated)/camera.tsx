@@ -1,3 +1,5 @@
+import { useCollection } from '@/components/collection-provider';
+import { recordDay } from '@/lib/collection';
 import { useWeather } from '@/components/weather-provider';
 import { resolveTimeZone } from '@/lib/timezones';
 import { posterFont, surfaces } from '@/constants/surfaces';
@@ -10,6 +12,7 @@ import { useProgress } from '@/components/progress-provider';
 import { BRUSSELS, condition, fetchWeather, forecastWindow, localTime, rainReading, requestJSON, timezoneLabel, upcomingHours, type City, type Weather } from '@/lib/weather';
 
 export default function CameraScreen() {
+  const { update } = useCollection();
   const { timeZonePreference } = useWeather();
   const { award, ready: progressReady, message: progressMessage } = useProgress();
   const params = useLocalSearchParams<{ name?: string; latitude?: string; longitude?: string; country?: string }>();
@@ -93,6 +96,7 @@ export default function CameraScreen() {
       if (!alive.current || currentGeneration !== generation.current) return;
       if (result.valid !== true) throw new Error('Sky could not be confirmed. Please take another photo.');
       award('photo');
+      update(data => recordDay(data, captured.time));
       setPhoto({ uri: picture.uri, time: captured.time }); setPendingPhoto(null); setReady(false);
       void loadReport();
     } catch (failure) {
