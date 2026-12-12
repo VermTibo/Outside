@@ -1,3 +1,5 @@
+import { skyColors } from '@/lib/sky-colors';
+import type { Weather } from '@/lib/weather';
 import { StyleSheet, View } from 'react-native';
 
 export function weatherScene(code?: number) {
@@ -13,11 +15,13 @@ export function weatherScene(code?: number) {
 }
 
 /** Decorative scenery shared by Today and Sunny; never intercepts character taps. */
-export function WeatherBackdrop({ code, daylight = true, cloudTop = 28 }: { code?: number; daylight?: boolean; cloudTop?: number }) {
+export function WeatherBackdrop({ code, daylight: reported = true, cloudTop = 28, sun, now }: { sun?: Weather['sun']; now: number; code?: number; daylight?: boolean; cloudTop?: number }) {
+  const daylight = sun?.sunrise && sun.sunset ? now >= sun.sunrise * 1000 && now < sun.sunset * 1000 : reported;
   const scene = weatherScene(code);
   const clear = scene === 'clear' || scene === 'partly';
   const clouds = ['partly', 'cloud', 'rain', 'snow', 'storm'].includes(scene);
-  const sky = !daylight ? ['#111D3B', '#435878'] : scene === 'storm' ? ['#26344C', '#738298'] : scene === 'rain' ? ['#4D6887', '#9CB6C0'] : scene === 'snow' ? ['#8FAABD', '#E1EBE6'] : scene === 'mist' || scene === 'unknown' ? ['#8EAAA9', '#CCD4C7'] : scene === 'cloud' ? ['#718BA7', '#C3D1CC'] : ['#3975BF', '#B6DCDD'];
+  const day = scene === 'storm' ? ['#26344C', '#738298'] : scene === 'rain' ? ['#4D6887', '#9CB6C0'] : scene === 'snow' ? ['#8FAABD', '#E1EBE6'] : scene === 'mist' || scene === 'unknown' ? ['#8EAAA9', '#CCD4C7'] : scene === 'cloud' ? ['#718BA7', '#C3D1CC'] : ['#3975BF', '#B6DCDD'];
+  const sky = skyColors(day, daylight, sun, now);
   return <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { overflow: 'hidden', backgroundColor: sky[0], backgroundImage: `linear-gradient(165deg, ${sky[0]}, ${sky[1]})` }]}>
     {clear && <View style={[styles.orb, { backgroundColor: daylight ? '#F6C749' : '#F1E9C9', width: daylight ? 190 : 75, height: daylight ? 190 : 75, top: daylight ? 22 : 25 }]} />}
     {!daylight && clear && [9, 25, 48, 72, 88].map((left, i) => <View key={left} style={{ position: 'absolute', left: `${left}%`, top: 25 + (i % 3) * 35, width: 3, height: 3, borderRadius: 2, backgroundColor: '#F4EBD3' }} />)}

@@ -88,7 +88,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
 
       {page === 'today' && <View onLayout={({ nativeEvent }) => setHeroWidth(nativeEvent.layout.width)} style={[surfaces.card, styles.hero]}>
         <View onLayout={({ nativeEvent }) => { sceneHeight.current = nativeEvent.layout.height; }} style={[styles.todayScene, { paddingTop: insets.top + 8 }]}>
-          <WeatherBackdrop code={weather?.current.code} daylight={weather?.current.daylight} cloudTop={homeCloudTop} />
+          <WeatherBackdrop sun={weather?.sun} now={clock} code={weather?.current.code} daylight={weather?.current.daylight} cloudTop={homeCloudTop} />
           <View pointerEvents="none" style={styles.todayShade} />
           {locationControls}
           <View style={styles.weatherHeading}><Text style={styles.heroLabel}>{weather?.observed === false ? 'Forecast' : 'Current weather'}</Text><Text style={[styles.heroLabel, styles.alignRight]}>{loading ? 'Updating…' : weather ? `${weather.observed ? 'Observed' : 'Forecast'} ${time(weather.current.time)}` : 'Unavailable'}</Text></View>
@@ -172,7 +172,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       }
       {page === 'sunny' && <>
       <View style={styles.sunnyPoster}>
-        <WeatherBackdrop code={weather?.current.code} daylight={weather?.current.daylight} />
+        <WeatherBackdrop sun={weather?.sun} now={clock} code={weather?.current.code} daylight={weather?.current.daylight} />
         <View pointerEvents="none" style={styles.sunnyShade} />
         <View style={styles.sunnyStage}>
           <View style={styles.sunnyCharacter}><FocusSun outfit={weatherOutfit(weather?.current)} level={level} size={260} /></View>
