@@ -91,14 +91,16 @@ export default function CameraScreen() {
       const picture = pendingPhoto ?? await camera.current?.takePictureAsync({ quality: 0.7, exif: false, base64: true });
       if (!alive.current || currentGeneration !== generation.current) return;
       if (!picture?.uri || !picture.base64) throw new Error('The photo could not be read. Please retake it.');
-      const captured = { uri: picture.uri, base64: picture.base64, time: pendingPhoto?.time ?? Date.now() };
+      // Expo web returns a data URL. Only the image payload belongs in the validation request.
+      const base64 = picture.base64.replace(/^data:image\/[\w.+-]+;base64,/i, '');
+      const captured = { uri: picture.uri, base64, time: pendingPhoto?.time ?? Date.now() };
       setPendingPhoto(captured);
-      const result = await requestJSON('/api/validate-sky', controller.signal, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: picture.base64 }) });
+      const result = await requestJSON('/api/validate-sky', controller.signal, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: captured.base64 }) });
       if (!alive.current || currentGeneration !== generation.current) return;
       if (result.valid !== true) throw new Error('Sky could not be confirmed. Please take another photo.');
       award('photo');
       update(data => recordPhoto(data, captured.time));
-      setPhoto({ uri: Platform.OS === 'web' ? 'data:image/jpeg;base64,' + picture.base64 : picture.uri, time: captured.time }); setPendingPhoto(null); setReady(false);
+      setPhoto({ uri: captured.uri, time: captured.time }); setPendingPhoto(null); setReady(false);
       void loadReport();
     } catch (failure) {
       if (alive.current && currentGeneration === generation.current) setCameraError(failure instanceof Error && failure.name !== 'AbortError' ? failure.message : 'Photo validation timed out. Please try again.');

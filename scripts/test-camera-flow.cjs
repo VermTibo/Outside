@@ -6,7 +6,7 @@ const ts = require('typescript');
 const settle = () => new Promise(resolve => setImmediate(resolve));
 
 // Exercise the real screen handlers, substituting only native camera/network APIs.
-function cameraHarness(validate) {
+function cameraHarness(validate, web = false) {
   const states = [], refs = [], effects = [], focusEffects = [], awards = [], requests = [];
   let si = 0, ri = 0, tree, pictures = 0, closed = false;
   const react = {
@@ -15,11 +15,11 @@ function cameraHarness(validate) {
     useMemo: fn => fn(), useCallback: fn => fn, useEffect: fn => effects.push(fn),
   };
   const jsx = (type, props) => ({ type, props });
-  const camera = { takePictureAsync: async () => { pictures++; return { uri: 'test-photo.jpg', base64: 'c2t5' }; } };
+  const camera = { takePictureAsync: async () => { pictures++; if (web) return { uri: 'data:image/png;base64,c2t5', base64: 'data:image/png;base64,c2t5' }; return { uri: 'test-photo.jpg', base64: 'c2t5' }; } };
   const weather = { BRUSSELS: { name: 'Brussels', latitude: 50, longitude: 4, country: 'BE' }, requestJSON: async (url, signal, init) => { requests.push({ url, signal, init }); return validate(signal); }, fetchWeather: async () => { throw new Error('Weather offline'); } };
   const dependencies = {
     react, 'react/jsx-runtime': { jsx, jsxs: jsx },
-    'react-native': { ActivityIndicator: 'Spinner', Image: 'Image', Pressable: 'Button', ScrollView: 'ScrollView', Text: 'Text', View: 'View', StyleSheet: { create: x => x, absoluteFill: {} }, Platform: { OS: 'ios' }, AppState: { addEventListener: () => ({ remove() {} }) } },
+    'react-native': { ActivityIndicator: 'Spinner', Image: 'Image', Pressable: 'Button', ScrollView: 'ScrollView', Text: 'Text', View: 'View', StyleSheet: { create: x => x, absoluteFill: {} }, Platform: { OS: web ? 'web' : 'ios' }, AppState: { addEventListener: () => ({ remove() {} }) } },
     'react-native-safe-area-context': { SafeAreaView: 'SafeAreaView' },
     'expo-camera': { CameraView: 'Camera', useCameraPermissions: () => [{ granted: true }, async () => {}, async () => {}] },
     'expo-router': { router: { canGoBack: () => true, back: () => { closed = true; }, replace: () => {} }, useFocusEffect: fn => focusEffects.push(fn), useLocalSearchParams: () => ({}) },
@@ -81,6 +81,15 @@ test('failed sky check retains the photo and retries without taking another pict
     assert.equal(h.pictures, 1);
     assert.equal(h.requests[0].init.body, h.requests[1].init.body);
     assert.deepEqual(h.awards, ['photo']);
+  } finally { h.cleanup(); }
+});
+test('browser cameras send only the payload and preserve the original journal URL', async () => {
+  const h = cameraHarness(async () => ({ valid: true }), true);
+  try {
+    h.capture(); await settle(); h.render();
+    assert.equal(JSON.parse(h.requests[0].init.body).image, 'c2t5');
+    assert.match(h.text(), /"uri":"data:image\/png;base64,c2t5"/);
+    assert.doesNotMatch(h.text(), /base64,data:image/);
   } finally { h.cleanup(); }
 });
 test('rejected sky images never earn XP', async () => {
