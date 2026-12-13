@@ -14,7 +14,7 @@ export function Wardrobe({ level }: { level: number }) {
         const selected = wears(level, unlock, hidden);
         const locked = level < unlock;
         return <Pressable key={name} accessibilityRole="switch" accessibilityLabel={locked ? name + ', unlocks at level ' + unlock : name}
-          accessibilityState={{ checked: selected, disabled: locked || !ready }} disabled={locked || !ready}
+          aria-checked={selected} accessibilityState={{ checked: selected, disabled: locked || !ready }} disabled={locked || !ready}
           style={styles.row} onPress={() => update(data => ({ ...data, hidden: data.hidden.includes(unlock)
             ? data.hidden.filter(n => n !== unlock) : [...data.hidden, unlock] }))}>
           <Text style={styles.item}>{name}</Text>

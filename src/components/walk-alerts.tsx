@@ -85,7 +85,7 @@ export function WalkAlertSettings() {
     <Text style={styles.title}>A walk after rain</Text>
     <Text style={styles.note}>When Outside refreshes, schedule one quiet reminder for a drier daylight walk in the next six hours. Forecasts can change while the app is closed.</Text>
     <Pressable accessibilityRole="switch" accessibilityLabel="Walk reminders" disabled={busy || !ready}
-      accessibilityState={{ checked: alerts, busy, disabled: busy || !ready }} onPress={toggle} style={styles.button}>
+      aria-checked={alerts} accessibilityState={{ checked: alerts, busy, disabled: busy || !ready }} onPress={toggle} style={styles.button}>
       <Text style={styles.link}>{alerts ? 'Turn off reminders' : 'Enable reminders'}</Text>
     </Pressable>
     {!!(error || notice || message) && <Text accessibilityLiveRegion="polite" style={styles.note}>{error || notice || message}</Text>}
