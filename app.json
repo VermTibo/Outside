@@ -55,13 +55,19 @@
               "displayName": "Outside with Sunny",
               "description": "See your selected city and the latest weather from Outside.",
               "ios": {
-                "supportedFamilies": ["systemSmall", "systemMedium"],
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
                 "initialLayout": "./src/widgets/outside-weather.tsx"
               }
             }
           ]
         }
-      ]
+      ],
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
