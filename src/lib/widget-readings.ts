@@ -13,20 +13,19 @@ export function widgetReadings(city: string, weather: Weather, now: number) {
       caption: (observed ? 'Observed ' : 'Forecast ') + localTime(point.time, weather.timezone),
     } });
   }
-  const fresh = now - weather.fetchedAt <= 1800000 && (!weather.observed || now - weather.current.time * 1000 <= 3600000);
+  const freshUntil = Math.min(weather.fetchedAt + 1800000, weather.observed ? weather.current.time * 1000 + 3600000 : expiry);
+  const fresh = now < freshUntil;
   if (fresh) add(now, weather.current, weather.observed);
-  const transition = fresh ? Math.min(expiry, weather.fetchedAt + 1800000) : now;
+  let cursor = fresh ? freshUntil : now;
   const points = weather.hours.slice().sort((a, b) => a.time - b.time);
-  let covered = false;
   for (const point of points) {
     const start = (point.periodStart ?? point.time) * 1000;
     const end = (point.periodEnd ?? point.time + weather.intervalHours * 3600) * 1000;
-    if (end <= transition || start >= expiry) continue;
-    if (!covered && start > transition) entries.push({ date: new Date(transition), props: blankReading });
-    add(Math.max(transition, start), point, false);
-    covered = true;
+    if (end <= cursor || start >= expiry || end <= start) continue;
+    if (start > cursor) entries.push({ date: new Date(cursor), props: blankReading });
+    add(Math.max(cursor, start), point, false);
+    cursor = Math.min(end, expiry);
   }
-  if (!covered && transition < expiry) entries.push({ date: new Date(transition), props: blankReading });
-  entries.push({ date: new Date(expiry), props: blankReading });
+  entries.push({ date: new Date(cursor), props: blankReading });
   return entries;
 }

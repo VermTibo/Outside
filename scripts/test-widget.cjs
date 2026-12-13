@@ -27,6 +27,16 @@ test('widget labels observations separately from forecasts and clears old readin
   assert.equal(stale.length, 1);
   assert.equal(stale[0].props.degrees, '');
 });
+test('widget clears a missing period and resumes at the next forecast', () => {
+  const hour = weather.hours[0];
+  const hours = [hour, { ...hour, time: 21000, periodStart: 15500, periodEnd: 21000 }];
+  const entries = readings.widgetReadings('Antwerp', { ...weather, hours }, weather.fetchedAt);
+  assert.equal(entries[2].date.getTime(), 10800000);
+  assert.equal(entries[2].props.degrees, '');
+  assert.equal(entries[3].date.getTime(), 15500000);
+  assert.equal(entries[3].props.degrees, '15°');
+  assert.equal(entries.at(-1).date.getTime(), 21000000);
+});
 test('iOS widget registration matches the configured extension and bundled layout', () => {
   const config = require('../app.json').expo.plugins.find(p => p[0] === 'expo-widgets')[1].widgets[0];
   const layout = fs.readFileSync(config.ios.initialLayout, 'utf8');
