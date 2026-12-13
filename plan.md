@@ -1,140 +1,86 @@
-# OUTSIDE — project plan
+# Outside project plan
 
-Updated: 10 December 2026
+Updated 13 December 2026 · [Setup and integrations](README.md)
 
-## Goal
+## Release goal
 
-Finish a clear, expressive weather app that helps people choose when to go outside. Preserve the existing features and text while improving Sunny, the layout, and reliability on phones.
+Help someone answer “When should I go outside?” in a few seconds. Keep the five tabs and give Sunny a supporting role in building a daily habit.
 
-## Current state
+**Recommendation** — Keep the current feature set for the first release. Prioritise testing on the iPhone 16, protecting saved data and verifying the signed iOS build. The widget and reminder delivery still need real-device checks.
 
-Implemented in the code; live device and service checks still need to confirm the complete experience:
+## What works in the app
 
-- Today, Forecast, Plan, Sunny, and Profile tabs with icon navigation.
-- Automatic location, manual city search, current weather, forecasts, and daylight information.
-- An outdoor planner for walks, cycling, and errands, including cold-weather suggestions, departure/return times, activity-specific reasoning, and Best weather/Soonest ranking.
-- Forecast explanations and a saved time-zone selector for weather, planning, daylight, and photo-report times.
-- Weather-dependent scenery for Today and Sunny, including nighttime conditions.
-- A redesigned Sunny with blinking, head turns, waving, breathing, a tap-triggered hop, and a side-to-side rub reaction.
-- Level-based cheeks, shoes, hat, cape, and striped outfit, with progress cached locally and account syncing implemented. The requested one-time reset starts Sunny at level 0 with 0 XP; new progress is retained.
-- Sky photography and recognition, a daily quiz, and evening reflection rewards.
-- Supabase email/password login, Google OAuth, session persistence, and sign-out.
-- A collapsible display-name editor connected to the profile database integration.
+| Screen | Implemented |
+| --- | --- |
+| Today | Current conditions, feels-like temperature, wind, precipitation, clothing advice and a suggested time outside. Change city supports search, favourites and returning to automatic location. |
+| Forecast | Interactive 12-hour chart, overnight date labels, forecast explanations, source and freshness details, daylight times and a seven-day view with conditions, peak precipitation chance, lows and highs. |
+| Plan | Walks, cycling and errands. Choose duration and rank by Best weather or Soonest. See departure, return, latest start, daylight margin, reasons, packing advice and the matching forecast. |
+| Sunny | Tap to hop or rub to see Sunny lean, smile, blush and show two hearts. Choose unlocked accessories, take a sky photo, browse the journal, start an outdoor break, play the quiz or complete an evening reflection. |
+| Profile | Display-name editing, account details, level, XP, sync status, opt-in walk reminders and sign-out. Email/password and Google sign-in are implemented. |
 
-Recent type checking, linting, and iOS/Android/web exports passed. These checks do not replace testing the appearance and interactions on a phone.
+Today and Sunny share weather scenery and gradual sunrise and sunset colours. Sunny wears sunglasses in bright daylight, a scarf in the cold or a raincoat in wet weather. Automatic outfits can be turned off in the wardrobe.
 
-## User feedback — 30 November 2026
+The selected time zone applies to weather, daylight, planning and photo reports. Options include location time, device time, UTC and named zones. Weekly dates and widget times follow the selected city. Rewards, streaks and journal capture times use the device calendar.
 
-Checked items below mean implemented in code. The remaining items are device checks, not confirmed results.
+## Progress and saved data
 
-### Explain the forecast more clearly
+| Activity | XP | When it counts |
+| --- | ---: | --- |
+| Verified sky photo | 40 | First verified capture each day |
+| Sky quiz | 20 | First correct answer each day |
+| Outdoor break | 30 | Each completed 5, 10 or 20-minute timer |
+| Evening reflection | 30 | Once a day from 18:00 device time |
 
-- [x] Explain precipitation probability, amounts in millimetres, forecast periods, chart bars, and missing data.
-- [x] Show the source and report freshness, and distinguish forecast estimates from guaranteed conditions.
-- [ ] Check that the explanations are easy to find and read on a phone without crowding the forecast.
+- **Levels** — Sunny gains a level every 60 XP. Levels 2–6 unlock rosy cheeks, shoes, an explorer hat, a cape and a striped outfit. Later levels change the accent colour. Preserve progress earned since the one-time November reset.
+- **Streaks** — A verified sky photo or completed outdoor break counts once per day. Three consecutive days unlock a gold pin. Achievements also cover a week outside, first snow, a verified photo before 08:00 and ten verified photos.
+- **Supabase** — XP and daily reward history sync by account. The app caches progress and queues unsent rewards locally. Keep the existing authentication scheme, account isolation and reward rules.
+- **On this device** — Favourites, wardrobe choices, streaks, achievements, reminder settings and journal entries are stored separately by account. Clearing app or browser data can remove them.
+- **Camera** — The app sends a photo to the server for sky verification. Saving a copy in the journal is optional. Each entry includes the selected city, capture time and available weather report. Removing the entry leaves earned rewards intact.
 
-### Let the user rub Sunny and make the reaction cuter
+## Verification so far
 
-- [x] Add a back-and-forth rub interaction while retaining the tap-to-hop action.
-- [x] Recognize shorter horizontal and diagonal strokes; ignore small finger jitter and ordinary vertical swipes.
-- [x] Make Sunny follow each stroke with a soft lean, happy curved eyes, a temporary blush, and a warm glow.
-- [x] Add two floating hearts and a smile that lingers after release.
-- [x] Respect Reduce Motion and stop the reaction when the app or screen becomes inactive. Rubbing does not award XP.
-- [ ] Test short strokes, repeated rubs, cancellation, multiple fingers, and switching tabs on a physical phone.
-- [ ] Verify that taps and normal page scrolling still feel natural, and ask for feedback on the reaction's cuteness.
+- [x] Applied the [Sunny progress migration](supabase/migrations/202612100001_sunny_progress.sql) on 10 December and checked access restrictions and signed-in saving.
+- [x] On the iPhone 16 in Expo Go, confirmed that Home clouds clear the weather text and that Change city and bottom navigation remain visible.
+- [x] On the same phone, confirmed that photo XP survives reopening and a second photo does not award the daily XP again.
+- [x] Checked larger text on the five tabs and Camera before the latest feature additions. Repeat this check for the new controls.
+- [x] Reviewed the weekly columns at 393 × 852 in Chrome. Verified the wardrobe switch states in rendered web markup.
+- [x] Passed lint, TypeScript, 104 regression tests and 20 Expo Doctor checks. Exported iOS, Android and web. Built the iOS widget JavaScript bundle and layout registry.
 
-### Support different time zones
+## Before the first release
 
-- [x] Add a saved selector for location time, device time, UTC, and named time zones.
-- [x] Apply the selected zone to weather, daylight, planning, and photo-report times without changing the forecast location.
-- [x] Cover daylight-saving changes, half-hour offsets, and date rollover in automated tests.
-- [ ] Verify the selection survives an app restart and remains consistent across screens. Daily rewards should continue to use the device calendar.
+### 1. Test the new flows on iPhone 16
 
-### Give more specific outdoor-planning information
+- [ ] Save two cities, switch between them, restart the app and return to current location. Check long names and denied location permission.
+- [ ] Compare the hourly and weekly views across midnight. Check that local dates, precipitation probability, amounts, missing data and stale reports are easy to understand. Simulate a weekly service failure and verify that Today still loads.
+- [ ] Change time zones, restart and verify the selection across screens. Test each activity, duration and ranking in Plan with cold, rainy, dark or incomplete forecasts.
+- [ ] Save a verified photo, restart, open the journal and remove the entry. Try camera denial, an uncertain image and a failed verification request. Check that retrying preserves the photo.
+- [ ] Complete a break, verify a photo on the same day and check that the streak increases once. Confirm that the best streak and pin survive a missed day.
+- [ ] Switch accounts and verify that XP, pending rewards, favourites, wardrobe choices and journal photos stay with the correct account. Test offline earning and reconnection.
+- [ ] Check the new panels with larger text, a small screen and the keyboard open. Test gestures, scrolling, Reduce Motion, backgrounding and tab changes. Check that hats, rays, hands, shoes, cape and outfits stay aligned during movement.
 
-- [x] Offer Best weather and Soonest ranking.
-- [x] Show suggested departure and return times, plus the latest start that fits the selected duration.
-- [x] Explain matches using the chosen activity's temperature, wind, and precipitation criteria.
-- [x] Show the remaining daylight near the available sunset and retain weather-dependent packing advice.
-- [x] Explain that suggested outings fit forecast periods rather than minute-by-minute predictions.
-- [ ] Check the full flow on a phone with different activities, durations, time zones, cold weather, and missing or stale data.
+### 2. Verify notifications, sign-in and the signed build
 
-## Design requirements
+- [ ] In Profile, enable walk reminders on a phone. Check permission denial, delivery, disabling reminders, sign-out and city changes. A refresh should schedule at most one suitable daylight walk after rain within six hours. The app does not continuously fetch weather while closed.
+- [ ] Verify signup, failed login, session restore, sign-out, Google sign-in and cancellation using the installed app’s callback. Check display-name saving and profile access with two accounts.
+- [ ] Confirm the Apple team can provision `be.tibovermeersch.outside`, its widget extension and `group.be.tibovermeersch.outside`. The widget needs a signed native build and cannot run in Expo Go.
+- [ ] Add both widget sizes to an iPhone. Check the city, temperature, observation or forecast time, updates after switching cities, missing periods, expiry after six hours and clearing on sign-out.
+- [ ] Before distribution, deploy the five API routes, configure the Expo Router server origin and verify weather, city search, location lookup, weekly data and sky verification outside the local network. Keep service secrets on the server.
+- [ ] Review the three remaining moderate npm audit findings in the Expo fingerprint dependency chain. Recheck for a compatible fix before release. Avoid a forced downgrade to SDK 52.
 
-- Keep the cream, cobalt, and gold palette and bold poster-style titles.
-- Keep all existing features and useful text.
-- Make Sunny prominent below the weather summary. Use a bold, larger location heading that remains smaller than the left-aligned temperature, and place the condition and feels-like reading in the weather panel’s bottom-right corner.
-- Fit long location names to the available width without overlaps.
-- Use small rounded corners (8–12) for text boxes and controls. Keep only the weather panel’s bottom-left corner rounded, along with Sunny’s illustration and circular weather badges.
-- Keep artwork edge-to-edge. Use consistent 20-point page margins and panel padding, aligned headings and values, and wrapping controls on small screens.
-- Make the lower pages softer with warm cream and pale blue panels, subtle borders, and clean titles without hard offset shadows. Keep the weather artwork and cream navigation.
-- Remove the OUTSIDE masthead on Today. Extend the weather artwork to the very top, keeping the lower page and navigation cream.
-- Use at most two font families: the system body font and the condensed poster font. Keep body text at least 16.
-- Avoid decorative emojis, numbered tips such as “01”, and unnecessary rules around the outdoor-time link.
-- Keep animations expressive, respect Reduce Motion, and stop them when the screen or app is inactive.
+### 3. Keep the design consistent
 
-## 1. Finish Sunny and the home screen
+- Preserve the cream, cobalt and gold palette, condensed poster headings, system body text and cream icon navigation.
+- Keep Today edge-to-edge without a masthead. Align the city and larger temperature on the left. Keep the condition and feels-like reading at the bottom right and clouds clear of text.
+- Use 20-point page margins and panel padding, modest corner radii, subtle borders and wrapping controls. Avoid decorative emojis, numbered filler and heavy shadows.
+- Check contrast across clear, cloudy, rainy, snowy, misty, stormy, nighttime and unavailable conditions. Keep animations responsive to Reduce Motion and pause them on inactive screens.
 
-- [ ] Review the latest figure on an actual phone before another visual redesign.
-- [ ] Check the drawing order: cape behind the body, shoes below the outfit, rays behind the head, face above shading, and hat above the head.
-- [ ] Inspect the waving hand and accessories during head turns, hops, and repeated taps.
-- [ ] Confirm Sunny fills the available space without touching the temperature, location, or condition text.
-- [ ] Check narrow phones, larger phones, landscape orientation, and larger system text.
-- [ ] Review levels 1–6 and later accent colours; preserve XP earned after the requested reset and unlock accessories through normal progression.
-- [ ] Verify Reduce Motion, background/resume, and repeated tab switching.
+### 4. Repeat checks after changes
 
-Done when the figure looks intentional in every pose, remains fully visible, and its size works alongside the weather information.
+Run `npm run lint`, `npx tsc --noEmit` and the relevant tests in `scripts/`. Follow the [README](README.md) for database test setup. Repeat Expo Doctor and platform exports after shared UI or dependency changes. Record which checks ran on a phone. Commit and push each focused change separately.
 
-Primary files: `src/components/focus-sun.tsx`, `src/components/weather-home.tsx`, `src/components/outside-masthead.tsx`.
+## After the first release
 
-## 2. Check layout consistency across pages
+Start with a small pilot. Ask a few people to find a dry half-hour walk, save a favourite and reopen a journal photo without help. Fix the points where they hesitate before adding more features.
 
-- [ ] Check title size, text alignment, spacing, and navigation selection on all five tabs.
-- [ ] Confirm there are no unintended side gutters or horizontal scrolling.
-- [ ] Check expanded disclosures, profile editing, and the keyboard on small screens.
-- [ ] Check readable text contrast against every weather background.
-- [ ] Keep camera, search, refresh, and navigation controls easy to tap.
-
-Done when the pages feel consistent and no text or control is clipped or obscured.
-
-Primary files: `src/components/weather-home.tsx`, `src/components/weather-backdrop.tsx`, `src/components/disclosure.tsx`, `src/app/(authenticated)/(tabs)/`.
-
-## 3. Verify weather and planning
-
-- [ ] Test location permission granted, denied, unavailable, and retried.
-- [ ] Test city changes and long city names.
-- [ ] Check clear, cloudy, rainy, snowy, misty, stormy, nighttime, and unavailable-weather scenery.
-- [ ] Confirm stale data and failed refreshes are clearly explained.
-- [ ] Verify planner results below 5°C, in rain, at night, and when forecast data is incomplete.
-- [ ] Check that activity and duration changes update the suggested windows and forecast links.
-
-Done when suggestions reflect the selected place, activity, duration, and available forecast.
-
-Primary files: `src/components/weather-provider.tsx`, `src/components/outdoor-planner.tsx`, `src/hooks/use-device-location.ts`, `src/lib/weather.ts`.
-
-## 4. Verify accounts and daily activities
-
-- [ ] Test login, signup, failed login, session restoration after restart, and sign-out.
-- [ ] Test Google sign-in, cancellation, and return to the app using the configured callback URLs.
-- [ ] Verify display-name loading and saving against the live Supabase table/function.
-- [ ] Confirm RLS prevents one account from reading or changing another account's profile.
-- [ ] Test sky recognition with sky, non-sky, and uncertain photos; check camera denial and server errors.
-- [ ] Confirm daily rewards cannot be collected repeatedly and progress survives restart.
-- [ ] Check switching accounts on a shared device; document the intended ownership of locally stored progress before changing its storage model.
-
-Done when these flows succeed or show a clear, recoverable message. Database policy configuration and native OAuth still require live integration checks.
-
-Primary files: `src/components/auth-provider.tsx`, `src/components/profile-name-editor.tsx`, `src/components/progress-provider.tsx`, `src/utils/supabase.ts`, `src/app/auth/callback.tsx`, `src/app/(authenticated)/camera.tsx`.
-
-## 5. Validation and handoff
-
-- [ ] Run `npx tsc --noEmit` and `npm run lint` after implementation changes.
-- [ ] Run the relevant regression scripts in `scripts/` when changing authentication, location, planning, profile saving, or sky recognition.
-- [ ] Export iOS, Android, and web when changing shared components or dependencies.
-- [ ] Review the final layout and animations on a phone; compilation alone does not verify them.
-- [ ] Update README sections that still describe the old break timer, intro, palette, and character design.
-- [ ] Record remaining device or service limitations without marking them as verified.
-
-## Scope boundaries
-
-This plan records follow-up work; creating it does not execute the unchecked items. Keep the existing authentication scheme, database data, and user progress intact. Account syncing for Sunny is implemented with a Supabase migration and regression tests. On 10 December 2026, the migration was applied to the connected project, table/function access restrictions were verified, and the signed-in web app confirmed account saving. The home and Sunny screens were visually checked at 393 × 852 in Chrome. Lint, type checking, 65 regression tests, and iOS/Android/web exports passed. Physical-device checks remain outstanding; new features and app hosting remain separate decisions.
+- If people miss their planned outing, add a reminder for the exact walk they selected in Plan.
+- If people change phones or want a backup, offer journal export first. Keep any future cloud photo backup opt-in and explain deletion and storage controls.
