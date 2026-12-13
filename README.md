@@ -18,6 +18,23 @@ npx tsc --noEmit
 node --test scripts/test-progress-sync.cjs scripts/test-progression.cjs
 ```
 
+## Using Outside
+
+- Open **Change city** to save the selected place, switch to a favourite or remove it. Returning to **Use my current location** resumes location updates.
+- **Today** and **Sunny** share the selected city's sunrise and sunset colours. Sunny puts on a raincoat, sunglasses or a scarf according to the conditions. Open **Sunny’s wardrobe** to disable automatic outfits or hide unlocked pieces.
+- **Forecast** shows seven local dates from [Open-Meteo](https://open-meteo.com/en/docs). The percentage is the highest precipitation probability for that day. A dash means the provider has no probability. The server rounds coordinates to two decimals for this request. The weekly and hourly forecasts come from separate providers and can differ.
+- In **Sunny**, verify a sky photo or finish an outdoor break on consecutive device-local dates to build a streak. A three-day streak earns a gold pin. **Achievements** also tracks snow, early photos, ten photos and a week outside.
+- Choose **Save to journal** after verification to keep a photo with its capture time, selected city and report. Open **Sky photo journal** under Sunny to browse or delete saved entries. Removing a journal entry leaves earned XP and achievements intact.
+- In **Profile**, enable walk reminders to schedule a local notification for the first suitable daylight walk after rain within six hours. Opening or refreshing Outside updates the schedule. Outside checks for new forecasts while the app is active.
+
+XP and levels sync through Supabase. Favourites, outfit choices, streaks, achievements, reminders and journal photos stay on this device for the signed-in account. Clearing app or site data can remove them. Camera verification still sends the photo to the app server even when you leave it out of the journal.
+
+## iPhone widget
+
+[Expo Widgets](https://docs.expo.dev/versions/v58.0.0/sdk/widgets/) requires a native build. Expo Go skips the widget. The app uses `be.tibovermeersch.outside` and the generated app group `group.be.tibovermeersch.outside`. Confirm that the Apple team can provision the app, group and widget extension before signing. Keep the Expo Router server origin configured for standalone builds.
+
+After installing the signed build, sign in, load a city and add **Outside with Sunny** in the iPhone widget gallery. The small and medium sizes show observations or labelled forecasts in city time. Each refresh supplies up to six hours of readings. Gaps and expired readings prompt an app refresh. Sign-out clears the widget.
+
 ## OUTSIDE integrations
 
 Copy `.env.example` to `.env.local`, set `OPENWEATHER_API_KEY`, and restart `npx expo start`. The app tries OpenWeatherMap for current observations, three-hour forecasts and city search. While its key is awaiting activation or the service is unavailable, it uses MET Norway forecasts and Photon city search. The interface names the active provider and shows precipitation amounts when probabilities are unavailable. MET forecasts are cached for at least three hours. Sunrise-Sunset.org supplies local sun times without a key.
