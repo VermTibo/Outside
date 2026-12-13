@@ -22,7 +22,8 @@ export function CharacterProgress() {
       <Text style={styles.copy}>Sky photo · {XP_REWARDS.photo} XP after your photo is verified as sky.</Text>
       <Text style={styles.copy}>Daily sky quiz · {XP_REWARDS.quiz} XP for a correct answer.</Text>
       <Text style={styles.copy}>Evening reflection · {XP_REWARDS.evening} XP after 18:00.</Text>
-      <Text style={styles.copy}>Each activity earns XP once a day. Daily rewards reset at midnight in your device’s time zone.</Text>
+      <Text style={styles.copy}>These three rewards reset at midnight in your device’s time zone.</Text>
+      <Text style={styles.copy}>Outdoor break · {XP_REWARDS.break} XP each time you finish a timer. Keep Outside open or return when the timer ends.</Text>
     </Disclosure>
     {!!message && <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text>}
     <ProgressSyncStatus />
