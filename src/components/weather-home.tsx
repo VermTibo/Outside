@@ -136,7 +136,13 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
         </View>}
       </View>
       {!!hours.length && <>
-        <ScrollView ref={hourStrip} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hours}>
+        <ScrollView
+          ref={hourStrip}
+          horizontal
+          style={styles.hourStrip}
+          contentContainerStyle={styles.hours}
+          showsHorizontalScrollIndicator={false}
+        >
           {hours.map((hour) => {
             const active = selected?.time === hour.time;
             const chartValue = amountChart ? hour.rainAmount : hour.rain;
@@ -268,7 +274,10 @@ const styles = StyleSheet.create({
   cameraButton: { borderRadius: layout.radius, padding: layout.panelPadding, backgroundColor: '#F4D9B8', gap: 8, borderWidth: 0 }, cameraTitle: { ...posterTitle, fontSize: 26, lineHeight: 34, color: ink },
   error: { borderRadius: 10, borderWidth: 1, borderColor: '#AD451E', padding: 14, marginTop: 14 }, errorText: { color: '#8C3719', fontSize: 16, lineHeight: 22 },
   sectionHead: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 32, marginBottom: 16 }, window: { padding: layout.panelPadding, backgroundColor: softColors.blue, gap: 12, borderWidth: 0 }, windowTime: { fontFamily: posterFont, fontSize: 34, lineHeight: 42, letterSpacing: -0.5, color: ink }, windowCopy: { color: ink, fontSize: 16, lineHeight: 24 },
-  hours: { paddingTop: 20, paddingBottom: 10, paddingRight: 6, gap: 10 }, hour: { borderRadius: layout.radius, width: 144, paddingHorizontal: 16, paddingVertical: 20, backgroundColor: softColors.surface, borderWidth: 0, gap: 8, alignItems: 'center' }, activeHour: { backgroundColor: blue, borderColor: blue }, hourTime: { flexGrow: 1, minHeight: 44, lineHeight: 22, fontSize: 16, color: ink, textAlign: 'center' }, barTrack: { height: 55, width: 32, alignItems: 'center', justifyContent: 'flex-end', marginTop: 8, marginBottom: 8, borderBottomWidth: 1, borderColor: '#B4B9AA' }, rain: { fontSize: 16, fontWeight: '600', color: blue }, legend: { fontSize: 16, lineHeight: 22, color: '#686C61', marginTop: 12 }, method: { color: '#686C61', fontSize: 16, lineHeight: 22, marginTop: 16, marginBottom: 25 },
+  // Let cards scroll through the page margins. Only the ends of the row need padding.
+  hourStrip: { marginHorizontal: -layout.gutter },
+  hours: { paddingHorizontal: layout.gutter, paddingTop: 20, paddingBottom: 10, gap: 10 },
+  hour: { borderRadius: layout.radius, width: 144, paddingHorizontal: 16, paddingVertical: 20, backgroundColor: softColors.surface, borderWidth: 0, gap: 8, alignItems: 'center' }, activeHour: { backgroundColor: blue, borderColor: blue }, hourTime: { flexGrow: 1, minHeight: 44, lineHeight: 22, fontSize: 16, color: ink, textAlign: 'center' }, barTrack: { height: 55, width: 32, alignItems: 'center', justifyContent: 'flex-end', marginTop: 8, marginBottom: 8, borderBottomWidth: 1, borderColor: '#B4B9AA' }, rain: { fontSize: 16, fontWeight: '600', color: blue }, legend: { fontSize: 16, lineHeight: 22, color: '#686C61', marginTop: 12 }, method: { color: '#686C61', fontSize: 16, lineHeight: 22, marginTop: 16, marginBottom: 25 },
   daylightCard: { borderRadius: layout.radius, padding: 0, paddingTop: 8, backgroundColor: 'transparent', borderWidth: 0, marginBottom: 8, gap: 16 }, sunTime: { fontFamily: posterFont, fontSize: 36, lineHeight: 44, color: blue, letterSpacing: -1, fontVariant: ['tabular-nums'], marginTop: 8 },
   footer: { marginTop: 24, borderTopWidth: 1, borderColor: softColors.border, paddingTop: 12 }, footerBrand: { color: blue, fontSize: 27, fontWeight: '900', letterSpacing: -1.5, marginBottom: 10 },
 });
