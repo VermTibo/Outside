@@ -3,7 +3,7 @@ import { Disclosure } from '@/components/disclosure';
 import { usePlannerPreferences } from '@/hooks/use-planner-preferences';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
-import { layout, posterFont, softColors } from '@/constants/surfaces';
+import { layout, softColors, surfaces } from '@/constants/surfaces';
 import { planWindows, plannerExplanation, packingAdvice, outingTiming, planningReasons } from '@/lib/outdoor-planner';
 import { condition, localTime, rainDescription, rainReading, timezoneLabel } from '@/lib/weather';
 import { useWeather } from './weather-provider';
@@ -23,15 +23,15 @@ export function OutdoorPlanner() {
   }
   const departure = outing && zonedDate(outing.departure, displayTimezone);
   const returnDate = outing && zonedDate(outing.returnAt, displayTimezone);
-  return <View style={styles.root}>
-    <View style={styles.heading}>
-      <Text accessibilityRole="header" style={styles.title}>Next 24 hours</Text>
+  return <View>
+    <View style={surfaces.periodHeading}>
+      <Text accessibilityRole="header" style={surfaces.sectionTitle}>Next 24 hours</Text>
       {!!departure && <Text style={styles.copy}>{departure}{returnDate !== departure && ` – ${returnDate}`}</Text>}
     </View>
     <View style={styles.ticket} accessibilityLiveRegion="polite">
       {best && outing ? <>
         <Text style={styles.eyebrow}>{activity} · {minutes} min</Text>
-        <Text style={styles.time}>{localTime(outing.departure, displayTimezone)}–{localTime(outing.returnAt, displayTimezone)}</Text>
+        <Text style={surfaces.periodTime}>{localTime(outing.departure, displayTimezone)}–{localTime(outing.returnAt, displayTimezone)}</Text>
         <Text style={styles.summary}>{condition(best.code)} · {Math.round(best.temperature)}°C</Text>
         <Text style={styles.copy}>{rainDescription(best)} · Wind {Math.round(best.wind)} km/h</Text>
         <Pressable accessibilityRole="button" style={styles.button} onPress={() => {
@@ -39,7 +39,7 @@ export function OutdoorPlanner() {
           router.navigate('/forecast');
         }}><Text style={styles.buttonText}>See this forecast</Text></Pressable>
       </> : <>
-        <Text style={styles.title}>{loading ? 'Checking the sky…' : stale ? 'Time for a refresh' : !weather ? 'Waiting for weather' : 'No clear window yet'}</Text>
+        <Text style={surfaces.sectionTitle}>{loading ? 'Checking the sky…' : stale ? 'Time for a refresh' : !weather ? 'Waiting for weather' : 'No clear window yet'}</Text>
         <Text style={styles.copy}>{stale ? 'Update the report before choosing a time to go out.' : !weather ? 'Refresh the weather to find a time outside.' : plannerExplanation(upcoming, activity)}</Text>
         <Pressable accessibilityRole="button" disabled={loading} accessibilityState={{ disabled: loading, busy: loading }} onPress={refresh} style={styles.button}>
           <Text style={styles.buttonText}>{loading ? 'Updating…' : 'Refresh weather'}</Text>
@@ -75,17 +75,13 @@ export function OutdoorPlanner() {
 
 const styles = StyleSheet.create({
   stackedChoices: { flexDirection: 'column' }, largeChoice: { flexBasis: 'auto', flexGrow: 0 },
-  root: { marginTop: 10 },
-  heading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 12, rowGap: 4, marginBottom: 14 },
-  title: { color: '#172B49', fontSize: 22, lineHeight: 30, fontWeight: '700' },
   summary: { color: '#172B49', fontSize: 18, lineHeight: 25, fontWeight: '600' },
   field: { marginTop: 16, gap: 6 }, eyebrow: { color: '#172B49', fontSize: 16, lineHeight: 22, letterSpacing: 0.2, fontWeight: '600' },
   copy: { color: '#344256', fontSize: 16, lineHeight: 24 },
   choices: { borderRadius: layout.radius, flexDirection: 'row', flexWrap: 'wrap', padding: 4, gap: 4, backgroundColor: softColors.surface }, choice: { flexGrow: 1, flexBasis: 72, minWidth: 0, minHeight: 48, paddingHorizontal: 8, paddingVertical: 12, borderRadius: 9, justifyContent: 'center', alignItems: 'center' }, chosen: { backgroundColor: softColors.blue }, choiceText: { color: '#4B5668', fontSize: 16, lineHeight: 24, textAlign: 'center', fontWeight: '500' }, chosenText: { color: '#163DB5', fontWeight: '700' },
   ticket: { borderRadius: layout.radius, backgroundColor: softColors.blue, paddingHorizontal: layout.panelPadding, paddingTop: 16, paddingBottom: 8, gap: 4 },
-  time: { fontFamily: posterFont, fontWeight: '800', fontSize: 34, lineHeight: 42, fontVariant: ['tabular-nums'], color: '#172B49' },
   button: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   buttonText: { color: '#163DB5', fontWeight: '700', fontSize: 16, lineHeight: 24 },
-  checklist: { gap: 12, paddingTop: 12 }, tip: { flexDirection: 'row', alignItems: 'flex-start', paddingBottom: 8 }, number: { fontFamily: posterFont, fontSize: 24, color: '#163DB5' }, tipText: { flex: 1 },
+  checklist: { gap: 12, paddingTop: 12 }, tip: { flexDirection: 'row', alignItems: 'flex-start', paddingBottom: 8 }, tipText: { flex: 1 },
   alternative: { minHeight: 60, gap: 6, padding: 16, borderRadius: 10, backgroundColor: softColors.blue }, alternativeTime: { color: '#163DB5', fontSize: 20, fontWeight: '600' }, note: { marginTop: 16, fontSize: 14, lineHeight: 20, color: '#4B5668' },
 });

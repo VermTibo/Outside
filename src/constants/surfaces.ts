@@ -13,6 +13,12 @@ export const posterTitle: TextStyle = {
 };
 
 export const surfaces = StyleSheet.create({
+  periodHeading: {
+    flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline',
+    justifyContent: 'space-between', columnGap: 12, rowGap: 4, marginTop: 10, marginBottom: 14,
+  },
+  sectionTitle: { color: '#172B49', fontSize: 22, lineHeight: 30, fontWeight: '700' },
+  periodTime: { color: '#172B49', fontWeight: '800', fontSize: 34, lineHeight: 42, fontVariant: ['tabular-nums'] },
   card: {
     borderWidth: 1,
     borderColor: softColors.border,

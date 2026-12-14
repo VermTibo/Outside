@@ -1,6 +1,6 @@
 import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { layout, posterFont, softColors, surfaces } from '@/constants/surfaces';
+import { layout, softColors, surfaces } from '@/constants/surfaces';
 import { zonedDate } from '@/lib/timezones';
 import { type Hour, amountLabel, condition, forecastWindow, probabilityLabel, rainDescription } from '@/lib/weather';
 import { OutdoorSummary } from './outdoor-summary';
@@ -58,8 +58,8 @@ export function ForecastTimeline({ onReveal }: { onReveal: () => void }) {
   }
 
   return <>
-    <View style={styles.heading}>
-      <Text accessibilityRole="header" style={styles.title}>Next 12 hours</Text>
+    <View style={surfaces.periodHeading}>
+      <Text accessibilityRole="header" style={surfaces.sectionTitle}>Next 12 hours</Text>
       {!!dates.length && <Text style={styles.date}>{dates[0]}</Text>}
     </View>
     {!!hours.length && <ScrollView
@@ -104,7 +104,7 @@ export function ForecastTimeline({ onReveal }: { onReveal: () => void }) {
       {selected ? <>
         {(selectedIndex < 0 || start !== dates[0] || start !== end) &&
           <Text style={styles.date}>{selectedIndex < 0 && 'From Plan · '}{start}{start !== end && ` – ${end}`}</Text>}
-        <Text style={styles.range}>{forecastWindow(selected, displayTimezone)}</Text>
+        <Text style={surfaces.periodTime}>{forecastWindow(selected, displayTimezone)}</Text>
         <Text style={styles.summary}>{precipitation(selected)}</Text>
         <Text style={styles.date}>{showCondition && `${outlook} · `}{Math.round(selected.temperature)}°C · Wind {Math.round(selected.wind)} km/h · {selected.daylight ? 'Daylight' : 'After dark'}</Text>
       </> : <Text style={styles.summary}>{loading ? 'Loading forecast…' : 'No forecast yet'}</Text>}
@@ -124,8 +124,6 @@ export function ForecastTimeline({ onReveal }: { onReveal: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  heading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 12, rowGap: 4, marginTop: 10, marginBottom: 14 },
-  title: { color: ink, fontSize: 22, lineHeight: 30, fontWeight: '700' },
   date: { color: '#4B5668', fontSize: 16, lineHeight: 23, flexShrink: 1 },
   strip: { marginHorizontal: -layout.gutter },
   cards: { paddingHorizontal: layout.gutter, gap: cardGap, paddingBottom: 16 },
@@ -141,7 +139,6 @@ const styles = StyleSheet.create({
   temperature: { color: ink, fontSize: 16, lineHeight: 20 },
   white: { color: '#FFFFFF' },
   detail: { backgroundColor: softColors.blue, borderRadius: layout.radius, paddingHorizontal: layout.panelPadding, paddingVertical: 18, gap: 6 },
-  range: { fontFamily: posterFont, fontSize: 34, lineHeight: 42, fontWeight: '800', color: ink, fontVariant: ['tabular-nums'] },
   summary: { color: ink, fontSize: 18, lineHeight: 25, fontWeight: '600' },
   source: { color: '#4B5668', fontSize: 14, lineHeight: 20, marginTop: 10 },
   reset: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
