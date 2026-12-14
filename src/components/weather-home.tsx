@@ -4,7 +4,6 @@ import { WeekForecast } from '@/components/week-forecast';
 import { forecastExplanation } from '@/lib/forecast-explanation';
 import { TimeZoneSelector } from '@/components/time-zone-selector';
 import { WeatherBackdrop } from '@/components/weather-backdrop';
-import { ClothingAdvice } from '@/components/clothing-advice';
 import { Disclosure } from '@/components/disclosure';
 import { useWeather } from '@/components/weather-provider';
 import { OutdoorPlanner } from '@/components/outdoor-planner';
@@ -132,7 +131,6 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       <Text style={styles.method}>{weather?.source ?? 'OpenWeatherMap'} · Forecast probability, not a guarantee. All times in {timezoneLabel(displayTimezone)}.</Text></Disclosure>
 
       </>}
-      {page === 'today' && <ClothingAdvice />}
       {page === 'plan' && <OutdoorPlanner />}
       {page === 'forecast' && <Disclosure title="Daylight & sun times"><View style={[surfaces.card, styles.daylightCard]}>
         <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.dayIllustration}>
