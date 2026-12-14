@@ -31,6 +31,7 @@ import { zonedDate } from '@/lib/timezones';
 import { amountLabel, probabilityLabel, condition, forecastWindow, rainDescription, rainReading, timezoneLabel } from '@/lib/weather';
 
 const ink = '#172B49', paper = '#F4EBD3', blue = '#163DB5', acid = '#F6C749';
+const forecastGap = 10;
 
 export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 'plan' | 'sunny' }) {
   const { displayTimezone, restored, heroWidth, setHeroWidth, showSources, setShowSources, automaticLocation, city, weather, loading, error, query, results, searching, searchMessage, showSearch, setShowSearch, selectedTime, setSelectedTime, clock, updateQuery, deviceLocation, useCurrentLocation, refresh, chooseCity, search, hours, selected, time, stale, level, nextForecast, today, completedActivities, daylightProgress, daylightCaption, amountChart, period, photoDay } = useWeather();
@@ -49,6 +50,24 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
   const forecastHeading = useRef<ComponentRef<typeof View>>(null);
   const forecastTop = useRef(0);
   const hourStrip = useRef<ComponentRef<typeof ScrollView>>(null);
+  const stripViewport = useRef({ x: 0, width: 0 });
+  const cardStride = forecastCardWidth + forecastGap;
+
+  function selectHour(index: number) {
+    setSelectedTime(hours[index].time);
+    const { x, width } = stripViewport.current;
+    if (!width) return;
+
+    // Reveal a card tapped at either edge without moving cards already in view.
+    const left = layout.gutter + index * cardStride;
+    const right = left + forecastCardWidth;
+    if (left < x) {
+      hourStrip.current?.scrollTo({ x: left - layout.gutter, animated: false });
+    } else if (right > x + width) {
+      hourStrip.current?.scrollTo({ x: right + layout.gutter - width, animated: false });
+    }
+  }
+
   function showForecast(time: number) {
     setSelectedTime(time);
     const reveal = (y: number) => pageScroll.current?.scrollTo({ y: Math.max(0, y - 16), animated: false });
@@ -56,7 +75,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
     if (Platform.OS === 'web') forecastHeading.current?.measure((_, y) => reveal(y));
     else reveal(forecastTop.current);
     const index = hours.findIndex(hour => hour.time === time);
-    if (index >= 0) hourStrip.current?.scrollTo({ x: index * (forecastCardWidth + 10), animated: false });
+    if (index >= 0) hourStrip.current?.scrollTo({ x: index * cardStride, animated: false });
   }
   const [homeCloudTop, setHomeCloudTop] = useState(320);
   const [weatherBehindStatusBar, setWeatherBehindStatusBar] = useState(true);
@@ -141,13 +160,16 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
           horizontal
           style={styles.hourStrip}
           contentContainerStyle={styles.hours}
+          onLayout={({ nativeEvent }) => { stripViewport.current.width = nativeEvent.layout.width; }}
+          onScroll={({ nativeEvent }) => { stripViewport.current.x = nativeEvent.contentOffset.x; }}
+          scrollEventThrottle={32}
           showsHorizontalScrollIndicator={false}
         >
-          {hours.map((hour) => {
+          {hours.map((hour, index) => {
             const active = selected?.time === hour.time;
             const chartValue = amountChart ? hour.rainAmount : hour.rain;
             const chartText = chartValue === null ? '—' : amountChart ? amountLabel(chartValue) : probabilityLabel(chartValue);
-            return <Pressable key={hour.time} accessibilityRole="button" accessibilityLabel={`${period(hour)}, ${rainDescription(hour)}, ${Math.round(hour.temperature)} degrees Celsius, ${condition(hour.code)}, wind ${Math.round(hour.wind)} kilometres per hour, ${hour.daylight ? 'daylight' : 'after dark'}`} accessibilityState={{ selected: active }} onPress={() => setSelectedTime(hour.time)} style={({ pressed }) => [surfaces.button, styles.hour, { width: forecastCardWidth }, active && styles.activeHour, pressed && surfaces.pressed]}>
+            return <Pressable key={hour.time} accessibilityRole="button" accessibilityLabel={`${period(hour)}, ${rainDescription(hour)}, ${Math.round(hour.temperature)} degrees Celsius, ${condition(hour.code)}, wind ${Math.round(hour.wind)} kilometres per hour, ${hour.daylight ? 'daylight' : 'after dark'}`} accessibilityState={{ selected: active }} onPress={() => selectHour(index)} style={({ pressed }) => [surfaces.button, styles.hour, { width: forecastCardWidth }, active && styles.activeHour, pressed && surfaces.pressed]}>
               <Text style={[styles.hourTime, active && styles.whiteText]}>{period(hour)}</Text>
               <View style={styles.barTrack}><View style={{ width: 24, height: Math.max(0, Math.min(100, (chartValue ?? 0) * (amountChart ? 20 : 1))) * 0.48, backgroundColor: active ? acid : blue }} /></View>
               <Text style={[styles.rain, active && styles.whiteText]}>{chartText}</Text><Text style={[styles.copy, active && styles.whiteText]}>{Math.round(hour.temperature)}°</Text>
@@ -276,7 +298,7 @@ const styles = StyleSheet.create({
   sectionHead: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 32, marginBottom: 16 }, window: { padding: layout.panelPadding, backgroundColor: softColors.blue, gap: 12, borderWidth: 0 }, windowTime: { fontFamily: posterFont, fontSize: 34, lineHeight: 42, letterSpacing: -0.5, color: ink }, windowCopy: { color: ink, fontSize: 16, lineHeight: 24 },
   // Let cards scroll through the page margins. Only the ends of the row need padding.
   hourStrip: { marginHorizontal: -layout.gutter },
-  hours: { paddingHorizontal: layout.gutter, paddingTop: 20, paddingBottom: 10, gap: 10 },
+  hours: { paddingHorizontal: layout.gutter, paddingTop: 20, paddingBottom: 10, gap: forecastGap },
   hour: { borderRadius: layout.radius, width: 144, paddingHorizontal: 16, paddingVertical: 20, backgroundColor: softColors.surface, borderWidth: 0, gap: 8, alignItems: 'center' }, activeHour: { backgroundColor: blue, borderColor: blue }, hourTime: { flexGrow: 1, minHeight: 44, lineHeight: 22, fontSize: 16, color: ink, textAlign: 'center' }, barTrack: { height: 55, width: 32, alignItems: 'center', justifyContent: 'flex-end', marginTop: 8, marginBottom: 8, borderBottomWidth: 1, borderColor: '#B4B9AA' }, rain: { fontSize: 16, fontWeight: '600', color: blue }, legend: { fontSize: 16, lineHeight: 22, color: '#686C61', marginTop: 12 }, method: { color: '#686C61', fontSize: 16, lineHeight: 22, marginTop: 16, marginBottom: 25 },
   daylightCard: { borderRadius: layout.radius, padding: 0, paddingTop: 8, backgroundColor: 'transparent', borderWidth: 0, marginBottom: 8, gap: 16 }, sunTime: { fontFamily: posterFont, fontSize: 36, lineHeight: 44, color: blue, letterSpacing: -1, fontVariant: ['tabular-nums'], marginTop: 8 },
   footer: { marginTop: 24, borderTopWidth: 1, borderColor: softColors.border, paddingTop: 12 }, footerBrand: { color: blue, fontSize: 27, fontWeight: '900', letterSpacing: -1.5, marginBottom: 10 },
