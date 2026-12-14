@@ -61,7 +61,9 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
   const locationControls = <>
       {!isHome && <OutsideMasthead title={page === 'forecast' ? 'FORECAST' : page === 'plan' ? 'PLAN' : 'SUNNY'} />}
       {page !== 'sunny' && <View style={[styles.pageLocationRow, largeText && styles.stackedControls]}>
-        {!isHome && <Text style={[styles.pageCity, largeText && styles.naturalField]}>{city.name}</Text>}
+        {isHome ? <Text style={styles.heroLabel}>
+          {loading ? 'Updating…' : weather ? `${weather.observed ? 'Observed at' : 'Forecast for'} ${time(weather.current.time)}` : 'Unavailable'}
+        </Text> : <Text style={[styles.pageCity, largeText && styles.naturalField]}>{city.name}</Text>}
         <Pressable accessibilityRole="button" accessibilityLabel={showSearch ? 'Close city search' : 'Change forecast city'} disabled={!restored} accessibilityState={{ expanded: showSearch, disabled: !restored }} onPress={() => setShowSearch(!showSearch)} style={({ pressed }) => [styles.cityButton, isHome && styles.homeCityButton, pressed && surfaces.pressed, !restored && styles.disabledButton]}><Text style={[styles.cityButtonText, isHome && styles.whiteText]}>{showSearch ? 'Close search' : 'Change city'}</Text></Pressable>
       </View>}
       {page !== 'sunny' && automaticLocation && (deviceLocation.locating || deviceLocation.message || (showSearch && deviceLocation.city)) && <View accessibilityLiveRegion="polite" style={styles.locationStatus}>
