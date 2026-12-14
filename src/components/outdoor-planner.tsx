@@ -18,6 +18,17 @@ const choiceSymbols = {
   Soonest: { ios: 'clock', android: 'schedule', web: 'schedule' },
 } satisfies Record<string, SymbolViewProps['name']>;
 
+function DurationClock({ minutes, color }: { minutes: number; color: string }) {
+  // A quarter, half or full face shows the duration even before reading the number.
+  return <View style={[styles.clock, { borderColor: color }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View style={[styles.elapsed, { backgroundColor: color, width: minutes === 60 ? '100%' : '50%', height: minutes === 15 ? '50%' : '100%' }]} />
+    <View style={[styles.hand, { backgroundColor: color }]} />
+    {minutes === 15 && <View style={[styles.quarterHand, { backgroundColor: color }]} />}
+    {minutes === 30 && <View style={[styles.halfHand, { backgroundColor: color }]} />}
+    <View style={[styles.pivot, { backgroundColor: color }]} />
+  </View>;
+}
+
 function PlanChoices<T extends keyof typeof choiceSymbols | number>({ title, options, value, ready, onSelect }: {
   title: string;
   options: readonly T[];
@@ -27,13 +38,13 @@ function PlanChoices<T extends keyof typeof choiceSymbols | number>({ title, opt
 }) {
   const { width, fontScale } = useWindowDimensions();
   const stacked = fontScale > 1.3 || width / fontScale < 315;
-  const iconAbove = !stacked && options.length === 3 && typeof value === 'string';
+  const iconAbove = !stacked && options.length === 3 && (typeof value === 'string' || width / fontScale < 360);
   return <View style={styles.field}>
     <Text style={styles.eyebrow}>{title}</Text>
     <View style={[styles.choices, stacked && styles.stackedChoices]}>
       {options.map(option => {
         const selected = value === option;
-        const icon = typeof option === 'string' ? choiceSymbols[option] : null;
+        const color = selected ? '#163DB5' : '#4B5668';
         return <Pressable
           key={option}
           accessibilityRole="button"
@@ -42,7 +53,9 @@ function PlanChoices<T extends keyof typeof choiceSymbols | number>({ title, opt
           accessibilityState={{ selected, disabled: !ready }}
           onPress={() => onSelect(option)}
           style={({ pressed }) => [styles.choice, iconAbove && styles.activity, stacked && styles.largeChoice, selected && styles.chosen, pressed && surfaces.pressed]}>
-          {icon && <SymbolView name={icon} size={iconAbove ? 25 : 20} tintColor={selected ? '#163DB5' : '#4B5668'} />}
+          {typeof option === 'string'
+            ? <SymbolView name={choiceSymbols[option]} size={iconAbove ? 25 : 20} tintColor={color} />
+            : <DurationClock minutes={option} color={color} />}
           <Text style={[styles.choiceText, selected && styles.chosenText]}>{typeof option === 'number' ? `${option} min` : option}</Text>
         </Pressable>;
       })}
@@ -133,6 +146,12 @@ const styles = StyleSheet.create({
   summary: { flexShrink: 1, color: '#172B49', fontSize: 18, lineHeight: 25, fontWeight: '600' },
   field: { marginTop: 16, gap: 6 }, eyebrow: { color: '#172B49', fontSize: 16, lineHeight: 22, letterSpacing: 0.2, fontWeight: '600' },
   copy: { flexShrink: 1, color: '#344256', fontSize: 16, lineHeight: 24 },
+  clock: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  elapsed: { position: 'absolute', top: 0, right: 0, opacity: 0.22 },
+  hand: { position: 'absolute', width: 2, height: 7, top: 2, borderRadius: 1 },
+  quarterHand: { position: 'absolute', height: 2, width: 6, right: 3, borderRadius: 1 },
+  halfHand: { position: 'absolute', height: 6, width: 2, bottom: 3, borderRadius: 1 },
+  pivot: { width: 4, height: 4, borderRadius: 2 },
   choices: { borderRadius: layout.radius, flexDirection: 'row', padding: 4, gap: 4, backgroundColor: softColors.surface },
   choice: { flexDirection: 'row', flexGrow: 1, flexBasis: 0, minWidth: 0, minHeight: 48, paddingHorizontal: 6, paddingVertical: 10, borderRadius: 9, justifyContent: 'center', alignItems: 'center', gap: 6 },
   activity: { flexDirection: 'column', gap: 4 },
