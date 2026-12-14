@@ -1,6 +1,6 @@
 # Outside project plan
 
-Updated 13 December 2026 · [Setup and integrations](README.md)
+Updated 14 December 2026 · [Setup and integrations](README.md) · [Design review](docs/design-review.md)
 
 ## Release goal
 
@@ -40,16 +40,18 @@ The selected time zone applies to weather, daylight, planning and photo reports.
 ## Verification so far
 
 - [x] Applied the [Sunny progress migration](supabase/migrations/202612100001_sunny_progress.sql) on 10 December and checked access restrictions and signed-in saving.
-- [x] On the iPhone 16 in Expo Go, confirmed that Home clouds clear the weather text and that Change city and bottom navigation remain visible.
+- [x] Before the 14 December redesign, confirmed on iPhone 16 in Expo Go that Home clouds clear the weather text and that Change city and bottom navigation remain visible.
 - [x] On the same phone, confirmed that photo XP survives reopening and a second photo does not award the daily XP again.
 - [x] Checked larger text on the five tabs and Camera before the latest feature additions. Repeat this check for the new controls.
 - [x] Reviewed the weekly columns at 393 × 852 in Chrome. Verified the wardrobe switch states in rendered web markup.
-- [x] Passed lint, TypeScript, 104 regression tests and 20 Expo Doctor checks. Exported iOS, Android and web. Built the iOS widget JavaScript bundle and layout registry.
+- [x] Checked the five redesigned tabs in a 393 × 852 Chrome preview. Opened an overnight period, followed a walk suggestion, returned to the first period and opened tomorrow’s outing from Plan.
+- [x] Passed lint, TypeScript, 108 tests and 20 Expo Doctor checks. Exported iOS, Android and web. The iOS widget bundle and layout registry were checked separately before the redesign.
 
 ## Before the first release
 
 ### 1. Test the new flows on iPhone 16
 
+- [ ] Recheck the new layouts in Expo Go at normal and larger text sizes. Check Today’s clouds, swipe to the last forecast period, open the sky camera and check the labels above the home indicator.
 - [ ] Save two cities, switch between them, restart the app and return to current location. Check long names and denied location permission.
 - [ ] Compare the hourly and weekly views across midnight. Check that local dates, precipitation probability, amounts, missing data and stale reports are easy to understand. Simulate a weekly service failure and verify that Today still loads.
 - [ ] Change time zones, restart and verify the selection across screens. Test each activity, duration and ranking in Plan with cold, rainy, dark or incomplete forecasts.
@@ -69,8 +71,11 @@ The selected time zone applies to weather, daylight, planning and photo reports.
 
 ### 3. Keep the design consistent
 
-- Preserve the cream, cobalt and gold palette, condensed poster headings, system body text and cream icon navigation.
-- Keep Today edge-to-edge without a masthead. Align the city and larger temperature on the left. Keep the condition and feels-like reading at the bottom right and clouds clear of text.
+- Preserve the cream, cobalt and gold palette, condensed poster headings, system body text and labelled navigation tabs.
+- Keep Today edge to edge. Align the city, temperature, conditions and feels-like reading on the left above Sunny and the clouds.
+- Lead Forecast with the 12-hour timeline. Put details for the selected period underneath, label each forecast source and keep the walk suggestion compact.
+- Lead Plan with the outing time. Keep the full weather window in **Why this time**.
+- Share the level bar between Sunny and Profile. Put **Photograph the sky** directly below the bar on Sunny.
 - Use 20-point page margins and panel padding, modest corner radii, subtle borders and wrapping controls. Avoid decorative emojis, numbered filler and heavy shadows.
 - Check contrast across clear, cloudy, rainy, snowy, misty, stormy, nighttime and unavailable conditions. Keep animations responsive to Reduce Motion and pause them on inactive screens.
 
