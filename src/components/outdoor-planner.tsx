@@ -1,4 +1,3 @@
-import { TimeZoneSelector } from './time-zone-selector';
 import { zonedRange } from '@/lib/timezones';
 import { Disclosure } from '@/components/disclosure';
 import { usePlannerPreferences } from '@/hooks/use-planner-preferences';
@@ -23,7 +22,7 @@ export function OutdoorPlanner() {
     return zonedRange(window.start, window.end, displayTimezone);
   }
   return <View style={styles.root}>
-    <View><Text style={styles.eyebrow}>Next 24 hours</Text><TimeZoneSelector /></View>
+    <Text style={styles.eyebrow}>Next 24 hours</Text>
     <View style={styles.field}><Text style={styles.eyebrow}>Activity</Text>
     <View style={[styles.choices, fontScale > 1.3 && styles.stackedChoices]}>{(['Walk', 'Cycle', 'Errands'] as const).map((item) => <Pressable key={item} accessibilityRole="button" disabled={!ready} accessibilityState={{ selected: activity === item, disabled: !ready }} onPress={() => update({ activity: item })} style={[styles.choice, fontScale > 1.3 && styles.largeChoice, activity === item && styles.chosen]}><Text style={[styles.choiceText, activity === item && styles.chosenText]}>{item}</Text></Pressable>)}</View>
     </View>

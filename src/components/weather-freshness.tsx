@@ -9,6 +9,6 @@ export function WeatherFreshness() {
   return <View style={styles.row}><Text style={styles.copy}>{status}</Text></View>;
 }
 const styles = StyleSheet.create({
-  row: { paddingVertical: 12 },
-  copy: { color: '#4B5668', fontSize: 16, lineHeight: 24 },
+  row: { maxWidth: '100%', paddingVertical: 6 },
+  copy: { color: '#4B5668', fontSize: 14, lineHeight: 20 },
 });

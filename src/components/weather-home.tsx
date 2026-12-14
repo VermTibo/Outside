@@ -3,7 +3,6 @@ import { WeekForecast } from '@/components/week-forecast';
 import { forecastExplanation } from '@/lib/forecast-explanation';
 import { TimeZoneSelector } from '@/components/time-zone-selector';
 import { WeatherBackdrop } from '@/components/weather-backdrop';
-import { WeatherFreshness } from '@/components/weather-freshness';
 import { ClothingAdvice } from '@/components/clothing-advice';
 import { Disclosure } from '@/components/disclosure';
 import { useWeather } from '@/components/weather-provider';
@@ -137,11 +136,10 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       </View>
 
       }
-      {page !== 'sunny' && <WeatherFreshness />}
+      {page !== 'sunny' && <TimeZoneSelector />}
       {page !== 'sunny' && !!error && <View accessibilityLiveRegion="polite" style={styles.error}><Text style={styles.errorText}>{error}{weather ? ' Showing the last fetched report.' : ''}</Text><Pressable accessibilityRole="button" onPress={refresh} style={styles.textButton}><Text style={styles.link}>Retry weather</Text></Pressable></View>}
       {page !== 'sunny' && stale && <Pressable accessibilityRole="button" onPress={refresh} style={styles.textButton}><Text style={styles.copy}>This weather report may be outdated. Tap to refresh.</Text></Pressable>}
       {page === 'forecast' && <>
-      <TimeZoneSelector />
       <OutdoorSummary onShowForecast={showForecast} />
       <View ref={forecastHeading} onLayout={({ nativeEvent }) => { forecastTop.current = nativeEvent.layout.y; }} style={styles.sectionHead}><Text style={styles.label}>RAIN & FORECAST</Text><Text style={[styles.label, styles.alignRight]}>NEXT 12 HOURS</Text></View>
       <View style={[surfaces.card, styles.window]}>
@@ -230,7 +228,6 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       <Disclosure title="Evening reflection"><EveningReflection key={`evening-${today}`} now={clock} /></Disclosure>
 
       </>}
-      {page === 'today' && <TimeZoneSelector />}
       {page !== 'sunny' && <View style={styles.footer}>
         <Pressable accessibilityRole="button" accessibilityState={{ expanded: showSources }} onPress={() => setShowSources(!showSources)} style={styles.textButton}><Text style={styles.link}>{showSources ? 'Hide weather sources' : 'Weather sources & details'}</Text></Pressable>
         {showSources && <View>
@@ -264,7 +261,7 @@ const styles = StyleSheet.create({
   sunnyHint: { backgroundColor: '#172B49', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, color: paper, fontSize: 16, lineHeight: 24, textAlign: 'center', alignSelf: 'center', maxWidth: 440 },
   pageHeading: { alignSelf: 'stretch', borderBottomWidth: 2, borderColor: blue, paddingBottom: 18, gap: 8 },
   pageTitle: { fontFamily: posterFont, fontSize: 44, fontWeight: '900', color: blue },
-  pageLocationRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 16 },
+  pageLocationRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 8 },
   pageCity: { flex: 1, minWidth: 0, fontSize: 18, lineHeight: 26, color: ink },
   locationStatus: { borderRadius: 10, marginBottom: 20, gap: 4, paddingVertical: 10, paddingHorizontal: 12, borderLeftWidth: 3, borderColor: acid, backgroundColor: '#EEE3C8' },
   statusCopy: { color: ink, fontSize: 16, lineHeight: 22 },
