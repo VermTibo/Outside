@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 876 934" width="876" height="934" role="img" aria-labelledby="heading description">
+  <title id="heading">Two ways to organise Forecast</title>
+  <desc id="description">The current order places a suggested afternoon walk before morning rain. The proposed order shows the rain timeline, details for the selected period, then a short walk suggestion. Both sketches use the same sample weather.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; font-size: 16px; fill: #172b49; }
+    .caption { font-size: 24px; font-weight: 700; }
+    .poster { font-family: 'Arial Black', Arial, sans-serif; font-size: 44px; font-weight: 900; letter-spacing: -1px; fill: #163db5; }
+    .time { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .title { font-size: 22px; font-weight: 700; }
+    .city { font-size: 18px; }
+    .small { font-size: 14px; fill: #4b5668; }
+    .body { fill: #4b5668; }
+    .action { fill: #163db5; font-weight: 700; }
+    .gold { fill: #f5e6b8; }
+    .panel { fill: #fbf6e9; }
+    .active { fill: #163db5; }
+    .white { fill: #fff; }
+    .nav text { font-size: 12px; text-anchor: middle; font-weight: 600; fill: #586475; }
+    .nav .action { fill: #163db5; }
+  </style>
+  <defs>
+    <clipPath id="screen"><rect width="393" height="840" rx="22"/></clipPath>
+    <g id="header">
+      <rect width="393" height="840" rx="22" fill="#f4ebd3"/>
+      <text x="20" y="58" class="poster">FORECAST</text>
+      <text x="20" y="116" class="city">Brussels</text>
+      <rect x="239" y="87" width="134" height="48" rx="10" class="panel" stroke="#163db5"/>
+      <text x="306" y="117" class="action" text-anchor="middle">Change city</text>
+    </g>
+    <g id="tabs" class="nav" transform="translate(0 766)">
+      <rect width="393" height="74" fill="#f4ebd3"/>
+      <path d="M0 0H393" stroke="#d7cdb5"/>
+      <rect x="94" y="8" width="48" height="30" class="gold" rx="12"/>
+      <g fill="none" stroke="#586475" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M29 22L39 13L49 22M31 21V33H37V26H41V33H47V21"/>
+        <g stroke="#163db5">
+          <circle cx="122" cy="20" r="5"/>
+          <path d="M122 11V9M131 20H133M129 13L130 12M129 27L130 28M115 13L114 12"/>
+          <path d="M111 32A4 4 0 0 1 110 24A6 6 0 0 1 122 24A4 4 0 0 1 122 32Z" class="gold"/>
+        </g>
+        <rect x="187" y="15" width="19" height="17" rx="3"/>
+        <path d="M187 21H206M192 13V17M201 13V17M192 25H193M197 25H198M201 25H202M192 29H193M197 29H198"/>
+        <circle cx="275" cy="23" r="6"/>
+        <path d="M275 12V14M275 32V34M264 23H266M284 23H286M267 15L269 17M281 29L283 31M267 31L269 29M281 17L283 15"/>
+        <circle cx="354" cy="23" r="10"/><circle cx="354" cy="20" r="3.5"/>
+        <path d="M347 30Q354 22 361 30"/>
+      </g>
+      <text x="39" y="54">Today</text><text x="118" y="54" class="action">Forecast</text>
+      <text x="197" y="54">Plan</text><text x="275" y="54">Sunny</text><text x="354" y="54">Profile</text>
+    </g>
+    <rect id="outline" width="393" height="840" rx="22" fill="none" stroke="#d8cfb9"/>
+  </defs>
+
+  <rect width="876" height="934" fill="#fffcf5"/>
+  <text x="30" y="44" class="caption">Current order</text>
+  <text x="453" y="44" class="caption">Proposal · Timeline first</text>
+  <g transform="translate(30 68)" clip-path="url(#screen)">
+    <use xlink:href="#header"/>
+    <text x="20" y="178" class="body">Updated just now</text>
+    <rect x="20" y="199" width="353" height="52" rx="12" class="panel"/>
+    <text x="40" y="230" class="action">Time zone · Europe/Brussels</text>
+    <path d="M337 222l6 6 6-6" fill="none" stroke="#163db5" stroke-width="2"/>
+    <rect x="20" y="267" width="353" height="264" rx="12" class="gold"/>
+    <text x="40" y="309" class="title">Best time outside</text>
+    <text x="40" y="351" class="title action">Mon 14 Dec · 13:00–16:00</text>
+    <text x="40" y="386" class="body">9°C · Wind 15 km/h</text>
+    <text x="40" y="410" class="body">0% precipitation chance</text>
+    <text x="40" y="447" class="body">For a walk in the next 12 hours</text>
+    <text x="40" y="494" class="action">View forecast details</text>
+    <text x="20" y="587">RAIN &amp; FORECAST</text>
+    <text x="373" y="587" text-anchor="end">NEXT 12 HOURS</text>
+    <rect x="20" y="610" width="353" height="280" rx="12" fill="#e7edf7"/>
+    <text x="40" y="648">NEXT FORECAST PERIOD</text>
+    <text x="40" y="681" class="body">Mon 14 Dec</text>
+    <text x="40" y="731" class="time">07:00–10:00</text>
+    <text x="40" y="764">Rain · 7°C</text>
+    <use xlink:href="#tabs"/>
+    <use xlink:href="#outline"/>
+  </g>
+  <g transform="translate(453 68)" clip-path="url(#screen)">
+    <use xlink:href="#header"/>
+    <text x="20" y="171" class="small">Updated just now</text>
+    <text x="356" y="171" text-anchor="end" class="small action">Brussels time</text>
+    <path d="M362 164l5 5 5-5" fill="none" stroke="#163db5" stroke-width="2"/>
+    <text x="20" y="227" class="title">Next 12 hours</text>
+    <text x="373" y="227" class="body" text-anchor="end">Mon 14 Dec</text>
+    <g transform="translate(20 246)" text-anchor="middle">
+      <g>
+        <rect width="106" height="164" rx="12" class="active"/>
+        <text x="53" y="29" class="white" style="font-size:15px">07:00–10:00</text>
+        <rect x="43" y="47" width="20" height="48" rx="2" fill="#f6c749"/>
+        <path d="M37 95H69" stroke="#ccd7ff"/>
+        <text x="53" y="121" class="white" font-weight="700">100%</text>
+        <text x="53" y="145" class="white">7°</text>
+      </g>
+      <g transform="translate(116)">
+        <rect width="106" height="164" rx="12" class="panel"/>
+        <text x="53" y="29" style="font-size:15px">10:00–13:00</text>
+        <rect x="43" y="85" width="20" height="10" rx="2" class="active"/>
+        <path d="M37 95H69" stroke="#b4b9aa"/>
+        <text x="53" y="121" class="action">20%</text>
+        <text x="53" y="145">8°</text>
+      </g>
+      <g transform="translate(232)">
+        <rect width="106" height="164" rx="12" class="panel"/>
+        <text x="53" y="29" style="font-size:15px">13:00–16:00</text>
+        <path d="M37 95H69" stroke="#b4b9aa"/>
+        <text x="53" y="121" class="action">0%</text>
+        <text x="53" y="145">9°</text>
+      </g>
+      <rect x="348" width="106" height="164" rx="12" class="panel"/>
+    </g>
+    <rect x="20" y="426" width="353" height="137" rx="12" fill="#e7edf7"/>
+    <text x="40" y="471" class="time">07:00–10:00</text>
+    <text x="40" y="504" class="city" font-weight="700">100% chance of rain · 0.21 mm</text>
+    <text x="40" y="536" class="body">7°C · Wind 14 km/h · Daylight</text>
+    <text x="20" y="590" class="small">Rain chance per period · OpenWeatherMap</text>
+    <rect x="20" y="614" width="353" height="60" rx="12" class="gold"/>
+    <text x="40" y="650" font-weight="700">Good time for a walk</text>
+    <text x="336" y="650" class="action" text-anchor="end">13:00–16:00</text>
+    <path d="M348 638l6 6-6 6" fill="none" stroke="#163db5" stroke-width="2"/>
+    <rect x="20" y="692" width="353" height="180" rx="12" class="panel"/>
+    <text x="40" y="727" class="city action">7-day forecast</text>
+    <text x="40" y="751" class="small">Daily peak chance · Open-Meteo</text>
+    <use xlink:href="#tabs"/>
+    <use xlink:href="#outline"/>
+  </g>
+</svg>
