@@ -21,7 +21,7 @@ import { Achievements } from '@/components/achievements';
 import { OutdoorStreak } from '@/components/outdoor-streak';
 import { BreakTimer } from '@/components/break-timer';
 import { Wardrobe } from '@/components/wardrobe';
-import { CharacterProgress } from '@/components/character-progress';
+import { CharacterProgress, ProgressGuide } from '@/components/character-progress';
 import { weatherOutfit } from '@/lib/sunny';
 import { FocusSun } from '@/components/focus-sun';
 import { EveningReflection } from '@/components/evening-reflection';
@@ -151,23 +151,30 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       <View style={styles.sunnyPoster}>
         <WeatherBackdrop sun={weather?.sun} now={clock} code={weather?.current.code} daylight={weather?.current.daylight} />
         <View pointerEvents="none" style={styles.sunnyShade} />
-        <View style={styles.sunnyStage}>
-          <View style={styles.sunnyCharacter}><FocusSun outfit={weatherOutfit(weather?.current)} level={level} size={260} /></View>
-        </View>
+        <FocusSun outfit={weatherOutfit(weather?.current)} level={level} size={Math.min(240, Math.max(170, height * 0.26))} />
         <Text style={styles.sunnyHint}>Tap to say hello. Rub gently for a smile.</Text>
       </View>
-      <CharacterProgress />
-      <OutdoorStreak now={clock} />
-      <Wardrobe level={level} />
-      <Achievements />
-      <View style={styles.sectionHead}><Text style={styles.label}>SUNNY’S ACTIVITIES</Text><Text style={[styles.label, styles.alignRight]}>{completedActivities}/3 DAILY REWARDS</Text></View>
-      <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/camera', params: { name: city.name, country: city.country, latitude: String(city.latitude), longitude: String(city.longitude) } })} style={({ pressed }) => [surfaces.button, styles.cameraButton, pressed && surfaces.pressed]}>
-        <Text style={styles.cameraTitle}>Photograph the sky</Text><Text style={styles.copy}>{photoDay === today ? 'Today’s XP collected · take another photo' : `Daily +${XP_REWARDS.photo} XP`}</Text>
-      </Pressable>
+      <CharacterProgress>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push({ pathname: '/camera', params: { name: city.name, country: city.country, latitude: String(city.latitude), longitude: String(city.longitude) } })}
+          style={({ pressed }) => [styles.cameraButton, pressed && surfaces.pressed]}>
+          <Text style={styles.cameraTitle}>Photograph the sky</Text>
+          <Text style={styles.reward}>{photoDay === today ? 'Today’s XP collected' : `+${XP_REWARDS.photo} XP`}</Text>
+        </Pressable>
+      </CharacterProgress>
+      <View style={styles.sectionHead}>
+        <Text accessibilityRole="header" style={styles.activitiesTitle}>Activities</Text>
+        <Text style={styles.copy}>{completedActivities}/3 daily rewards</Text>
+      </View>
       <Disclosure title="Sky photo journal" lazy><SkyJournal /></Disclosure>
       <Disclosure title="Outdoor break"><BreakTimer /></Disclosure>
       <Disclosure title="Daily sky quiz"><SkyQuiz key={`quiz-${today}`} /></Disclosure>
       <Disclosure title="Evening reflection"><EveningReflection key={`evening-${today}`} now={clock} /></Disclosure>
+      <OutdoorStreak now={clock} />
+      <Wardrobe level={level} />
+      <Achievements />
+      <ProgressGuide />
 
       </>}
       {page !== 'sunny' && <View style={styles.footer}>
@@ -196,11 +203,9 @@ const styles = StyleSheet.create({
   todayFocalRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
   todayCharacter: { alignItems: 'center', justifyContent: 'center', marginTop: 16 },
   todayFooterLabel: { color: ink, fontSize: 16, lineHeight: 22, flexShrink: 1 },
-  sunnyPoster: { borderBottomLeftRadius: 12, borderBottomRightRadius: 12, marginHorizontal: -layout.gutter, backgroundColor: blue, overflow: 'hidden', padding: layout.gutter, paddingBottom: 32, gap: 16 },
+  sunnyPoster: { borderBottomLeftRadius: 12, borderBottomRightRadius: 12, marginHorizontal: -layout.gutter, backgroundColor: blue, overflow: 'hidden', padding: 16, alignItems: 'center', gap: 6 },
   sunnyShade: { ...StyleSheet.absoluteFill, backgroundColor: '#111D3B26', backgroundImage: 'linear-gradient(180deg, #111D3B66 0%, #111D3B00 32%, #111D3BBF 100%)' },
-  sunnyStage: { height: 320, alignItems: 'center', justifyContent: 'center' },
-  sunnyCharacter: { alignItems: 'center', justifyContent: 'center' },
-  sunnyHint: { backgroundColor: '#172B49', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, color: paper, fontSize: 16, lineHeight: 24, textAlign: 'center', alignSelf: 'center', maxWidth: 440 },
+  sunnyHint: { backgroundColor: '#172B49', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, color: paper, fontSize: 15, lineHeight: 21, textAlign: 'center', alignSelf: 'center', maxWidth: '100%' },
   pageHeading: { alignSelf: 'stretch', borderBottomWidth: 2, borderColor: blue, paddingBottom: 18, gap: 8 },
   pageTitle: { fontFamily: posterFont, fontSize: 44, fontWeight: '900', color: blue },
   pageLocationRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 8 },
@@ -233,9 +238,12 @@ const styles = StyleSheet.create({
   condition: { lineHeight: 28, fontSize: 20, fontWeight: '600', color: paper, textAlign: 'left', marginTop: 4 },
   feels: { fontSize: 18, fontWeight: '400', color: '#F7E7BA' },
   heroFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14, paddingHorizontal: 20, paddingVertical: 6, flexWrap: 'wrap' },
-  cameraButton: { borderRadius: layout.radius, padding: layout.panelPadding, backgroundColor: '#F4D9B8', gap: 8, borderWidth: 0 }, cameraTitle: { ...posterTitle, fontSize: 26, lineHeight: 34, color: ink },
+  cameraButton: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: layout.panelPadding, paddingVertical: 14, minHeight: 60, borderRadius: layout.radius, backgroundColor: softColors.gold, gap: 8, marginTop: 16 },
+  cameraTitle: { fontSize: 18, lineHeight: 25, fontWeight: '700', color: blue },
+  reward: { color: ink, fontSize: 16, lineHeight: 22, fontWeight: '600' },
+  activitiesTitle: { color: ink, fontSize: 22, lineHeight: 30, fontWeight: '700' },
   error: { borderRadius: 10, borderWidth: 1, borderColor: '#AD451E', padding: 14, marginTop: 14 }, errorText: { color: '#8C3719', fontSize: 16, lineHeight: 22 },
-  sectionHead: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 32, marginBottom: 16 },
+  sectionHead: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 24 },
   legend: { fontSize: 16, lineHeight: 22, color: '#686C61', marginTop: 12 }, method: { color: '#686C61', fontSize: 16, lineHeight: 22, marginTop: 16, marginBottom: 25 },
   daylightCard: { borderRadius: layout.radius, padding: 0, paddingTop: 8, backgroundColor: 'transparent', borderWidth: 0, marginBottom: 8, gap: 16 }, sunTime: { fontFamily: posterFont, fontSize: 36, lineHeight: 44, color: blue, letterSpacing: -1, fontVariant: ['tabular-nums'], marginTop: 8 },
   footer: { marginTop: 24, borderTopWidth: 1, borderColor: softColors.border, paddingTop: 12 }, footerBrand: { color: blue, fontSize: 27, fontWeight: '900', letterSpacing: -1.5, marginBottom: 10 },
