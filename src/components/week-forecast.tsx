@@ -1,19 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { SymbolView } from 'expo-symbols';
+import { weatherSymbols } from '@/constants/weather-symbols';
 import { layout, softColors } from '@/constants/surfaces';
 import { dayCondition, type Day } from '@/lib/week';
 import { requestJSON } from '@/lib/weather';
 
-const icons: Record<ReturnType<typeof dayCondition>, SymbolViewProps['name']> = {
-  Clear: { ios: 'sun.max', android: 'sunny', web: 'sunny' },
-  'Partly cloudy': { ios: 'cloud.sun', android: 'partly_cloudy_day', web: 'partly_cloudy_day' },
-  Overcast: { ios: 'cloud', android: 'cloud', web: 'cloud' },
-  Fog: { ios: 'cloud.fog', android: 'foggy', web: 'foggy' },
-  Rain: { ios: 'cloud.rain', android: 'rainy', web: 'rainy' },
-  Snow: { ios: 'snowflake', android: 'ac_unit', web: 'ac_unit' },
-  Storms: { ios: 'cloud.bolt', android: 'thunderstorm', web: 'thunderstorm' },
-};
 const dateFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
 
 export function WeekForecast({ latitude, longitude }: { latitude: number; longitude: number }) {
@@ -49,7 +41,7 @@ export function WeekForecast({ latitude, longitude }: { latitude: number; longit
           const condition = dayCondition(day.code);
           const chance = day.chance === null ? '—' : day.chance + '%';
           return <View key={day.date} accessible accessibilityLabel={[label, condition, day.chance === null ? 'Precipitation chance unavailable' : chance + ' precipitation chance', 'Low ' + day.low + ' degrees, high ' + day.high + ' degrees'].join(', ')} style={[styles.row, compact && styles.stack]}>
-            <View style={[styles.date, compact && styles.natural]}><SymbolView name={icons[condition]} size={23} tintColor={condition === 'Clear' ? '#AE660C' : '#163DB5'} /><Text style={styles.text}>{label}</Text></View>
+            <View style={[styles.date, compact && styles.natural]}><SymbolView name={weatherSymbols[condition]} size={23} tintColor={condition === 'Clear' ? '#AE660C' : '#163DB5'} /><Text style={styles.text}>{label}</Text></View>
             <View style={[styles.values, compact && styles.natural]}>
               <Text style={[styles.rain, !compact && styles.chance]}>{chance}</Text>
               <Text style={[styles.text, styles.low, !compact && styles.temp]}>{compact && 'Low '}{day.low}°</Text>

@@ -1,4 +1,5 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { weatherSymbols } from '@/constants/weather-symbols';
 import { zonedDate, zonedRange } from '@/lib/timezones';
 import { Disclosure } from '@/components/disclosure';
 import { usePlannerPreferences } from '@/hooks/use-planner-preferences';
@@ -13,7 +14,7 @@ const choiceSymbols = {
   Walk: { ios: 'figure.walk', android: 'directions_walk', web: 'directions_walk' },
   Cycle: { ios: 'bicycle', android: 'directions_bike', web: 'directions_bike' },
   Errands: { ios: 'bag', android: 'shopping_bag', web: 'shopping_bag' },
-  'Best weather': { ios: 'sun.max', android: 'sunny', web: 'sunny' },
+  'Best weather': weatherSymbols.Clear,
   Soonest: { ios: 'clock', android: 'schedule', web: 'schedule' },
 } satisfies Record<string, SymbolViewProps['name']>;
 
@@ -57,6 +58,8 @@ export function OutdoorPlanner() {
   const choice = windows[0];
   const outing = choice ? outingTiming(choice, minutes) : null;
   const best = choice?.hour;
+  // Planner matches are daylight periods with clear or cloudy skies.
+  const sky = best?.code === 800 ? 'Clear' : best && best.code <= 802 ? 'Partly cloudy' : 'Overcast';
   const upcoming = weather?.hours.filter(hour => (hour.periodEnd ?? hour.time + weather.intervalHours * 3600) > clock / 1000 && (hour.periodStart ?? hour.time) < clock / 1000 + 86400) ?? [];
   function windowLabel(window: typeof choice) {
     return zonedRange(window.start, window.end, displayTimezone);
@@ -70,10 +73,28 @@ export function OutdoorPlanner() {
     </View>
     <View style={styles.ticket} accessibilityLiveRegion="polite">
       {best && outing ? <>
-        <Text style={styles.eyebrow}>{activity} · {minutes} min</Text>
+        <View style={styles.outing}>
+          <Text style={styles.eyebrow}>{activity}</Text>
+          <View style={styles.reading}>
+            <SymbolView name={{ ios: 'timer', android: 'timer', web: 'timer' }} size={18} tintColor="#344256" />
+            <Text style={styles.copy}>{minutes} min</Text>
+          </View>
+        </View>
         <Text style={surfaces.periodTime}>{localTime(outing.departure, displayTimezone)}–{localTime(outing.returnAt, displayTimezone)}</Text>
-        <Text style={styles.summary}>{condition(best.code)} · {Math.round(best.temperature)}°C</Text>
-        <Text style={styles.copy}>{rainDescription(best)} · Wind {Math.round(best.wind)} km/h</Text>
+        <View style={styles.reading}>
+          <SymbolView name={weatherSymbols[sky]} size={21} tintColor={sky === 'Clear' ? '#AE660C' : '#163DB5'} />
+          <Text style={styles.summary}>{condition(best.code)} · {Math.round(best.temperature)}°C</Text>
+        </View>
+        <View style={styles.conditions}>
+          <View style={styles.reading} accessible accessibilityLabel={rainDescription(best)}>
+            <SymbolView name={{ ios: 'drop', android: 'water_drop', web: 'water_drop' }} size={20} tintColor="#163DB5" />
+            <Text style={styles.copy}>{rainReading(best)} rain</Text>
+          </View>
+          <View style={styles.reading}>
+            <SymbolView name={{ ios: 'wind', android: 'air', web: 'air' }} size={20} tintColor="#163DB5" />
+            <Text style={styles.copy}>Wind {Math.round(best.wind)} km/h</Text>
+          </View>
+        </View>
         <Pressable accessibilityRole="button" style={styles.button} onPress={() => {
           setSelectedTime(best.time);
           router.navigate('/forecast');
@@ -109,15 +130,18 @@ export function OutdoorPlanner() {
 
 const styles = StyleSheet.create({
   stackedChoices: { flexDirection: 'column' }, largeChoice: { flexBasis: 'auto', flexGrow: 0 },
-  summary: { color: '#172B49', fontSize: 18, lineHeight: 25, fontWeight: '600' },
+  summary: { flexShrink: 1, color: '#172B49', fontSize: 18, lineHeight: 25, fontWeight: '600' },
   field: { marginTop: 16, gap: 6 }, eyebrow: { color: '#172B49', fontSize: 16, lineHeight: 22, letterSpacing: 0.2, fontWeight: '600' },
-  copy: { color: '#344256', fontSize: 16, lineHeight: 24 },
+  copy: { flexShrink: 1, color: '#344256', fontSize: 16, lineHeight: 24 },
   choices: { borderRadius: layout.radius, flexDirection: 'row', padding: 4, gap: 4, backgroundColor: softColors.surface },
   choice: { flexDirection: 'row', flexGrow: 1, flexBasis: 0, minWidth: 0, minHeight: 48, paddingHorizontal: 6, paddingVertical: 10, borderRadius: 9, justifyContent: 'center', alignItems: 'center', gap: 6 },
   activity: { flexDirection: 'column', gap: 4 },
   chosen: { backgroundColor: softColors.blue },
   choiceText: { flexShrink: 1, color: '#4B5668', fontSize: 16, lineHeight: 23, textAlign: 'center', fontWeight: '500' },
   chosenText: { color: '#163DB5', fontWeight: '700' },
+  outing: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 12, rowGap: 4 },
+  conditions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 20, rowGap: 6, marginTop: 2 },
+  reading: { flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%' },
   ticket: { borderRadius: layout.radius, backgroundColor: softColors.blue, paddingHorizontal: layout.panelPadding, paddingTop: 16, paddingBottom: 8, gap: 4 },
   button: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   buttonText: { color: '#163DB5', fontWeight: '700', fontSize: 16, lineHeight: 24 },
