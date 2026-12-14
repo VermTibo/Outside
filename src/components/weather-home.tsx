@@ -39,6 +39,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
   const longestCityWord = Math.max(1, ...city.name.trim().split(/\s+/).map(word => word.length));
   const cityFontSize = Math.max(24, Math.min(44, (heroWidth - layout.gutter * 2) / (longestCityWord * 0.76)));
   const isHome = page === 'today';
+  const hasSky = isHome || page === 'sunny';
   const insets = useSafeAreaInsets();
   const sceneHeight = useRef(Infinity);
   const pageScroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -50,15 +51,21 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
     if (Platform.OS === 'web') forecastHeading.current?.measure((_, y) => reveal(y));
     else reveal(forecastTop.current);
   }
-  const [homeCloudTop, setHomeCloudTop] = useState(height);
+  const [cloudTop, setCloudTop] = useState(height);
   const [weatherBehindStatusBar, setWeatherBehindStatusBar] = useState(true);
   useFocusEffect(useCallback(() => {
-    StatusBar.setStyle(isHome && weatherBehindStatusBar ? 'light' : 'dark');
+    StatusBar.setStyle(hasSky && weatherBehindStatusBar ? 'light' : 'dark');
     return () => StatusBar.setStyle('dark');
-  }, [isHome, weatherBehindStatusBar]));
+  }, [hasSky, weatherBehindStatusBar]));
+
+  const backdrop = hasSky && <>
+    <WeatherBackdrop sun={weather?.sun} now={clock} code={weather?.current.code} daylight={weather?.current.daylight} cloudTop={cloudTop} />
+    {/* Keep the text readable, then fade into the full sky around Sunny. */}
+    <View pointerEvents="none" style={[styles.skyShade, { height: cloudTop * 1.35 }]} />
+  </>;
 
   const locationControls = <>
-      {!isHome && <OutsideMasthead title={page === 'forecast' ? 'FORECAST' : page === 'plan' ? 'PLAN' : 'SUNNY'} />}
+      {!hasSky && <OutsideMasthead title={page === 'forecast' ? 'FORECAST' : 'PLAN'} />}
       {page !== 'sunny' && <View style={[styles.pageLocationRow, largeText && styles.stackedControls]}>
         {isHome ? <Text style={styles.heroLabel}>
           {loading ? 'Updating…' : weather ? `${weather.observed ? 'Observed at' : 'Forecast for'} ${time(weather.current.time)}` : 'Unavailable'}
@@ -82,17 +89,15 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       </View>}
   </>;
 
-  return <SafeAreaView edges={isHome ? ['left', 'right'] : ['top', 'left', 'right']} style={styles.safe}>
-    <ScrollView ref={pageScroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="never" contentContainerStyle={[styles.page, isHome && styles.homePage]} scrollEventThrottle={32}
-      onScroll={isHome ? ({ nativeEvent }) => setWeatherBehindStatusBar(nativeEvent.contentOffset.y < sceneHeight.current - insets.top) : undefined}
-      refreshControl={<RefreshControl refreshing={loading && weather !== null} onRefresh={refresh} tintColor={isHome ? paper : blue} progressViewOffset={isHome ? insets.top : 0} />}>
-      {!isHome && locationControls}
+  return <SafeAreaView edges={hasSky ? ['left', 'right'] : ['top', 'left', 'right']} style={styles.safe}>
+    <ScrollView ref={pageScroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="never" contentContainerStyle={[styles.page, hasSky && styles.skyPage]} scrollEventThrottle={32}
+      onScroll={hasSky ? ({ nativeEvent }) => setWeatherBehindStatusBar(nativeEvent.contentOffset.y < sceneHeight.current - insets.top) : undefined}
+      refreshControl={<RefreshControl refreshing={loading && weather !== null} onRefresh={refresh} tintColor={hasSky ? paper : blue} progressViewOffset={hasSky ? insets.top : 0} />}>
+      {!hasSky && locationControls}
 
       {page === 'today' && <View onLayout={({ nativeEvent }) => setHeroWidth(nativeEvent.layout.width)} style={[surfaces.card, styles.hero]}>
         <View onLayout={({ nativeEvent }) => { sceneHeight.current = nativeEvent.layout.height; }} style={[styles.todayScene, { paddingTop: insets.top + 8 }]}>
-          <WeatherBackdrop sun={weather?.sun} now={clock} code={weather?.current.code} daylight={weather?.current.daylight} cloudTop={homeCloudTop} />
-          {/* Fade the shade below the measured text, leaving Sunny in full colour. */}
-          <View pointerEvents="none" style={[styles.todayShade, { height: homeCloudTop * 1.35 }]} />
+          {backdrop}
           {locationControls}
           <Text accessibilityRole="header" adjustsFontSizeToFit={!largeText} minimumFontScale={0.5} numberOfLines={largeText ? undefined : 2} style={[styles.cityTitle, { fontSize: cityFontSize, lineHeight: cityFontSize * 1.2 }]}>{city.name}</Text>
           <View style={styles.todayFocalRow}>
@@ -102,7 +107,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
             {weather ? condition(weather.current.code) : loading ? 'Reading the sky…' : 'No reading yet'}
             {weather?.current.feels != null && <Text style={styles.feels}> · Feels like {Math.round(weather.current.feels)}°C</Text>}
           </Text>
-          <View onLayout={({ nativeEvent }) => setHomeCloudTop(nativeEvent.layout.y + 16)} style={styles.todayCharacter}>
+          <View onLayout={({ nativeEvent }) => setCloudTop(nativeEvent.layout.y + 16)} style={styles.todayCharacter}>
             <FocusSun outfit={weatherOutfit(weather?.current)} level={level} size={homeSunnySize} />
           </View>
         </View>
@@ -150,8 +155,12 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       </View></Disclosure>
       }
       {page === 'sunny' && <>
-      <View style={styles.sunnyPoster}>
-        <WeatherBackdrop sun={weather?.sun} now={clock} code={weather?.current.code} daylight={weather?.current.daylight} />
+      <View onLayout={({ nativeEvent }) => { sceneHeight.current = nativeEvent.layout.height; }}
+        style={[styles.sunnyPoster, { paddingTop: insets.top + 8 }]}>
+        {backdrop}
+        <View style={styles.sunnyHeading} onLayout={({ nativeEvent: { layout } }) => setCloudTop(layout.y + layout.height)}>
+          <OutsideMasthead title="SUNNY" color={paper} />
+        </View>
         <FocusSun outfit={weatherOutfit(weather?.current)} level={level} size={Math.min(240, Math.max(170, height * 0.26))} />
         <Text style={styles.sunnyHint}>Tap to say hello. Rub gently for a smile.</Text>
       </View>
@@ -193,18 +202,19 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
 }
 
 const styles = StyleSheet.create({
-  homePage: { paddingTop: 0 },
+  skyPage: { paddingTop: 0 },
   stackedControls: { flexDirection: 'column', alignItems: 'stretch' },
   naturalField: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
   fullWidthMetric: { flexBasis: '100%', minWidth: 0 },
   homeMetric: { flex: 1, flexBasis: 140, minWidth: 140, gap: 4 },
   homeMetricLabel: { minHeight: 22 },
   todayScene: { borderBottomLeftRadius: 56, overflow: 'hidden', padding: layout.gutter, paddingBottom: 24 },
-  todayShade: { position: 'absolute', top: 0, left: 0, right: 0, backgroundImage: 'linear-gradient(180deg, #0B20599E, #0B2458AB 72%, #0B245800 100%)' },
+  skyShade: { position: 'absolute', top: 0, left: 0, right: 0, backgroundImage: 'linear-gradient(180deg, #0B20599E, #0B2458AB 72%, #0B245800 100%)' },
   todayFocalRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
   todayCharacter: { alignItems: 'center', justifyContent: 'center', marginTop: 16 },
   todayFooterLabel: { color: ink, fontSize: 16, lineHeight: 22, flexShrink: 1 },
-  sunnyPoster: { borderBottomLeftRadius: 12, borderBottomRightRadius: 12, marginHorizontal: -layout.gutter, backgroundColor: blue, overflow: 'hidden', padding: 16, alignItems: 'center', gap: 6 },
+  sunnyPoster: { borderBottomLeftRadius: 12, borderBottomRightRadius: 12, marginHorizontal: -layout.gutter, backgroundColor: blue, overflow: 'hidden', paddingHorizontal: layout.gutter, paddingBottom: layout.panelPadding, alignItems: 'center', gap: 6 },
+  sunnyHeading: { alignSelf: 'stretch' },
   sunnyHint: { backgroundColor: '#172B49', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, color: paper, fontSize: 15, lineHeight: 21, textAlign: 'center', alignSelf: 'center', maxWidth: '100%' },
   pageHeading: { alignSelf: 'stretch', borderBottomWidth: 2, borderColor: blue, paddingBottom: 18, gap: 8 },
   pageTitle: { fontFamily: posterFont, fontSize: 44, fontWeight: '900', color: blue },
