@@ -1,10 +1,9 @@
 import { Disclosure } from '@/components/disclosure';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { cleanDisplayName, loadDisplayName, profileErrorMessage, saveDisplayName } from '@/lib/profile';
-import { posterTitle } from '@/constants/surfaces';
 
-export function ProfileNameEditor({ userId, fallbackName }: { userId: string; fallbackName: string }) {
+export function ProfileNameEditor({ userId, fallbackName, children }: { userId: string; fallbackName: string; children: ReactNode }) {
   const [saved, setSaved] = useState(fallbackName);
   const [draft, setDraft] = useState(fallbackName);
   const [loading, setLoading] = useState(true);
@@ -51,6 +50,7 @@ export function ProfileNameEditor({ userId, fallbackName }: { userId: string; fa
   }
   return <View style={styles.root}>
     <Text accessibilityRole="header" style={styles.title}>{saved || 'Your account'}</Text>
+    {children}
     <Disclosure title="Edit display name">
     <Text style={styles.label}>Display name</Text>
     <TextInput accessibilityLabel="Display name" value={draft} editable={!loading && !saving && !loadError} onChangeText={value => { setDraft(value); setMessage(''); setFailed(false); }} placeholder={loading ? 'Loading your name…' : 'Your name'} placeholderTextColor="#646A70" autoComplete="name" textContentType="name" autoCapitalize="words" autoCorrect={false} returnKeyType="done" onSubmitEditing={() => void save()} style={styles.input} />
@@ -59,4 +59,4 @@ export function ProfileNameEditor({ userId, fallbackName }: { userId: string; fa
     {!!message && <Text accessibilityRole={failed ? 'alert' : undefined} accessibilityLiveRegion="polite" style={[styles.message, failed && styles.error]}>{message}</Text>}
   </View>;
 }
-const styles = StyleSheet.create({ root: { gap: 0, marginBottom: 8 }, title: { ...posterTitle, fontSize: 30, lineHeight: 38 }, label: { fontSize: 16, lineHeight: 24, fontWeight: '600', color: '#172B49' }, input: { borderRadius: 10, fontSize: 16, lineHeight: 24, minHeight: 52, borderWidth: 1, borderColor: '#D8DDE7', padding: 14, color: '#172B49', backgroundColor: '#F0F2F8' }, button: { borderRadius: 10, minHeight: 52, padding: 14, backgroundColor: '#163DB5', alignItems: 'center', justifyContent: 'center' }, buttonText: { color: '#F4EBD3', fontSize: 16, lineHeight: 24, textAlign: 'center', fontWeight: '600' }, dim: { opacity: 0.6 }, message: { marginTop: 12, fontSize: 16, lineHeight: 24, color: '#163DB5' }, error: { color: '#983A22' } });
+const styles = StyleSheet.create({ root: { marginTop: 4 }, title: { color: '#172B49', fontSize: 22, lineHeight: 30, fontWeight: '700' }, label: { fontSize: 16, lineHeight: 24, fontWeight: '600', color: '#172B49' }, input: { borderRadius: 10, fontSize: 16, lineHeight: 24, minHeight: 52, borderWidth: 1, borderColor: '#D8DDE7', padding: 14, color: '#172B49', backgroundColor: '#F0F2F8' }, button: { borderRadius: 10, minHeight: 52, padding: 14, backgroundColor: '#163DB5', alignItems: 'center', justifyContent: 'center' }, buttonText: { color: '#F4EBD3', fontSize: 16, lineHeight: 24, textAlign: 'center', fontWeight: '600' }, dim: { opacity: 0.6 }, message: { marginTop: 12, fontSize: 16, lineHeight: 24, color: '#163DB5' }, error: { color: '#983A22' } });
