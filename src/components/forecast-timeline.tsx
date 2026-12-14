@@ -26,9 +26,13 @@ export function ForecastTimeline({ onReveal }: { onReveal: () => void }) {
   const strip = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);
   const [viewport, setViewport] = useState(width);
-  const cardWidth = Math.min(106 * Math.max(1, fontScale), Math.max(106, viewport - 2 * layout.gutter));
+  // Leave just the edge of the following card visible, with its text offscreen.
+  const available = viewport - layout.gutter - 7;
+  const count = Math.max(1, Math.floor(available / (104 * Math.max(1, fontScale) + cardGap)));
+  const cardWidth = Math.min(Math.round(available / count) - cardGap, viewport - 2 * layout.gutter);
   const selectedIndex = hours.findIndex(hour => hour.time === selected?.time);
   const dates = hours.map(hour => zonedDate(hour.periodStart ?? hour.time, displayTimezone));
+  const endDates = hours.map(hour => zonedDate(hour.periodEnd ?? hour.time, displayTimezone));
   const outlook = selected && condition(selected.code);
   const showCondition = selected && (selected.rain === null || (outlook !== 'Rain' && outlook !== 'Snow'));
   const start = selected && zonedDate(selected.periodStart ?? selected.time, displayTimezone);
@@ -73,7 +77,8 @@ export function ForecastTimeline({ onReveal }: { onReveal: () => void }) {
         const value = amountChart ? hour.rainAmount : hour.rain;
         const label = value === null ? '—' : amountChart ? amountLabel(value) : probabilityLabel(value);
         const ratio = Math.min(1, Math.max(0, (value ?? 0) / (amountChart ? 5 : 100)));
-        const beginsDay = index > 0 && dates[index] !== dates[index - 1];
+        const crossesMidnight = dates[index] !== endDates[index];
+        const beginsDay = index > 0 && dates[index] !== endDates[index - 1];
         return <Pressable
           key={hour.time}
           accessibilityRole="button"
@@ -82,8 +87,10 @@ export function ForecastTimeline({ onReveal }: { onReveal: () => void }) {
           onPress={() => select(index)}
           style={({ pressed }) => [styles.card, { width: cardWidth }, active && styles.active, pressed && surfaces.pressed]}>
           <View style={styles.cardHeading}>
-            {beginsDay && <Text style={[styles.day, active && styles.white]}>{dates[index]}</Text>}
             <Text style={[styles.hour, active && styles.white]}>{forecastWindow(hour, displayTimezone)}</Text>
+            {(crossesMidnight || beginsDay) && <Text style={[styles.day, active && styles.white]}>
+              {crossesMidnight ? `→ ${endDates[index]}` : dates[index]}
+            </Text>}
           </View>
           <View style={styles.track}>
             <View style={[styles.bar, { height: ratio * 48 }, active && styles.yellow]} />
@@ -124,7 +131,7 @@ const styles = StyleSheet.create({
   cards: { paddingHorizontal: layout.gutter, gap: cardGap, paddingBottom: 16 },
   card: { borderRadius: layout.radius, paddingHorizontal: 6, paddingVertical: 16, backgroundColor: softColors.surface, alignItems: 'center', gap: 5 },
   active: { backgroundColor: blue },
-  cardHeading: { width: '100%', flexGrow: 1, justifyContent: 'flex-end' },
+  cardHeading: { width: '100%', flexGrow: 1 },
   day: { color: blue, textAlign: 'center', fontSize: 13, lineHeight: 19, fontWeight: '600' },
   hour: { fontSize: 15, lineHeight: 20, color: ink, fontVariant: ['tabular-nums'], textAlign: 'center' },
   track: { height: 49, width: 32, alignItems: 'center', justifyContent: 'flex-end', marginVertical: 7, borderBottomWidth: 1, borderColor: '#B4B9AA' },
