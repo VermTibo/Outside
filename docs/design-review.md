@@ -2,6 +2,10 @@
 
 14 December 2026 · Mobile web preview at 393 × 852
 
+**Implemented on 14 December.** Forecast now follows the sketch on the right. Today groups the readings above Sunny, Plan leads with the outing time and Sunny puts the camera under the level bar. Profile uses the same progress display. The camera report puts the photo and journal action first, and the sign-in screen groups each label with its field.
+
+## Original review
+
 **Start with the order of information on Forecast.** Forecast opened with a walk from 13:00 to 16:00 and a 0% chance of rain. The next card jumped back to 07:00–10:00 and showed 100%. Both readings made sense once I checked the times. At a glance, the screen seemed to disagree with itself.
 
 Sunny, the cream background and the bold blue type give Outside its character. I’d keep all three and test one change first.
@@ -10,7 +14,7 @@ Sunny, the cream background and the bold blue type give Outside its character. I
 
 ![Two sketches of Forecast. The current order leads with an afternoon walk. The proposal shows morning rain and the drier afternoon together above a shorter walk suggestion.](forecast-comparison.svg)
 
-*These are layout sketches with sample weather. The right-hand version is a proposal.*
+*Both sketches use the same sample weather. The left shows the original order and the right shows the approved layout.*
 
 At phone size, the timeline sits below the first screen. Put **Next 12 hours** directly under the city, with the update time and time zone sharing a line when they fit. Show the selected period immediately below the timeline. Keep the gold walk suggestion as a single tappable row, with the full outing choices on Plan.
 
@@ -32,6 +36,6 @@ The preview showed a **100%** chance for one morning period and a **33%** daily 
 
 Show the current layout for five seconds. Ask **“Would you bring an umbrella at 09:00? When would you go for a drier walk?”** Watch which number they point to first. Then show the alternative and ask what became easier or harder to find.
 
-## Already in the app
+## Changes carried over from the earlier layout
 
 Forecast cards scroll to both screen edges. Tapping a partly visible card brings it fully into view. The bottom bar now names all five tabs — Today, Forecast, Plan, Sunny and Profile.
