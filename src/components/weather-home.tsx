@@ -106,14 +106,15 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
             <FocusSun outfit={weatherOutfit(weather?.current)} level={level} size={homeSunnySize} />
           </View>
         </View>
-        {weather && <View style={styles.heroMetrics}>
-          <View style={[styles.homeMetric, largeText && styles.fullWidthMetric]}><Text style={[styles.label, styles.homeMetricLabel]}>WIND</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.metricValue}>{Math.round(weather.current.wind)} <Text style={styles.label}>km/h</Text></Text></View>
-          {nextForecast && <View style={[styles.homeMetric, largeText && styles.fullWidthMetric]}><Text style={[styles.label, styles.homeMetricLabel]}>PRECIPITATION</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.metricValue}>{rainReading(nextForecast)}</Text><Text style={styles.copy}>{period(nextForecast)}</Text></View>}
-        </View>}
-        <View style={styles.heroFooter}><Text style={styles.todayFooterLabel}>{weather ? `${weather.current.daylight ? 'DAYLIGHT' : 'AFTER DARK'} IN ${city.name.toUpperCase()}` : 'CHECKING WEATHER'}</Text><Pressable accessibilityRole="button" disabled={loading} accessibilityState={{ disabled: loading, busy: loading }} onPress={refresh} style={styles.refreshButton}><Text style={[styles.link, { color: blue }]}>{loading ? 'Updating…' : 'Refresh'}</Text></Pressable></View>
-      </View>
-
-      }
+        <View style={styles.todayDetails}>
+          {weather && <View style={styles.heroMetrics}>
+            <View style={[styles.homeMetric, largeText && styles.fullWidthMetric]}><Text style={[styles.label, styles.homeMetricLabel]}>WIND</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.metricValue}>{Math.round(weather.current.wind)} <Text style={styles.label}>km/h</Text></Text></View>
+            {nextForecast && <View style={[styles.homeMetric, largeText && styles.fullWidthMetric]}><Text style={[styles.label, styles.homeMetricLabel]}>PRECIPITATION</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.metricValue}>{rainReading(nextForecast)}</Text><Text style={styles.copy}>{period(nextForecast)}</Text></View>}
+          </View>}
+          <OutdoorSummary />
+          <View style={styles.heroFooter}><Text style={styles.todayFooterLabel}>{weather ? `${weather.current.daylight ? 'DAYLIGHT' : 'AFTER DARK'} IN ${city.name.toUpperCase()}` : 'CHECKING WEATHER'}</Text><Pressable accessibilityRole="button" disabled={loading} accessibilityState={{ disabled: loading, busy: loading }} onPress={refresh} style={styles.refreshButton}><Text style={[styles.link, { color: blue }]}>{loading ? 'Updating…' : 'Refresh'}</Text></Pressable></View>
+        </View>
+      </View>}
       {page !== 'sunny' && <TimeZoneSelector />}
       {page !== 'sunny' && !!error && <View accessibilityLiveRegion="polite" style={styles.error}><Text style={styles.errorText}>{error}{weather ? ' Showing the last fetched report.' : ''}</Text><Pressable accessibilityRole="button" onPress={refresh} style={styles.textButton}><Text style={styles.link}>Retry weather</Text></Pressable></View>}
       {page !== 'sunny' && stale && <Pressable accessibilityRole="button" onPress={refresh} style={styles.textButton}><Text style={styles.copy}>This weather report may be outdated. Tap to refresh.</Text></Pressable>}
@@ -131,7 +132,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       <Text style={styles.method}>{weather?.source ?? 'OpenWeatherMap'} · Forecast probability, not a guarantee. All times in {timezoneLabel(displayTimezone)}.</Text></Disclosure>
 
       </>}
-      {page === 'today' && <><ClothingAdvice /><OutdoorSummary /></>}
+      {page === 'today' && <ClothingAdvice />}
       {page === 'plan' && <OutdoorPlanner />}
       {page === 'forecast' && <Disclosure title="Daylight & sun times"><View style={[surfaces.card, styles.daylightCard]}>
         <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.dayIllustration}>
@@ -225,7 +226,8 @@ const styles = StyleSheet.create({
   refreshButton: { marginLeft: 'auto', minHeight: 44, minWidth: 64, alignItems: 'flex-end', justifyContent: 'center' },
   dayTrack: { borderRadius: 6, height: 10, backgroundColor: '#E9E3D4', overflow: 'hidden' },
   dayFill: { height: '100%', backgroundColor: '#836326' },
-  heroMetrics: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: layout.gap, marginHorizontal: layout.gutter, marginTop: 24, marginBottom: 12, padding: layout.panelPadding, borderRadius: layout.radius, backgroundColor: softColors.surface }, metricValue: { color: blue, fontSize: 26, lineHeight: 34, fontWeight: '600', fontVariant: ['tabular-nums'], marginTop: 4 }, rainDetails: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 8 }, breakSpacing: { marginTop: 28 },
+  todayDetails: { paddingHorizontal: layout.gutter },
+  heroMetrics: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: layout.gap, marginTop: layout.gap, padding: layout.panelPadding, borderRadius: layout.radius, backgroundColor: softColors.surface }, metricValue: { color: blue, fontSize: 26, lineHeight: 34, fontWeight: '600', fontVariant: ['tabular-nums'], marginTop: 4 }, rainDetails: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 8 }, breakSpacing: { marginTop: 28 },
   safe: { flex: 1, backgroundColor: paper }, page: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: layout.gutter, paddingTop: 8, paddingBottom: 32 },
   masthead: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 2, borderColor: ink, paddingTop: 9 }, label: { fontSize: 16, lineHeight: 22, letterSpacing: 0.2, color: ink, fontWeight: '500' },
   wordmark: { fontFamily: posterFont, fontSize: 88, lineHeight: 100, fontWeight: '900', letterSpacing: -1, color: blue, width: '100%', textAlign: 'center' },
@@ -239,7 +241,7 @@ const styles = StyleSheet.create({
   temperature: { flex: 1, minWidth: 0, textAlign: 'left', fontFamily: posterFont, fontSize: 104, lineHeight: 120, letterSpacing: -3, color: paper, fontWeight: '900', includeFontPadding: false },
   condition: { lineHeight: 28, fontSize: 20, fontWeight: '600', color: paper, textAlign: 'left', marginTop: 4 },
   feels: { fontSize: 18, fontWeight: '400', color: '#F7E7BA' },
-  heroFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14, paddingHorizontal: 20, paddingVertical: 6, flexWrap: 'wrap' },
+  heroFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14, paddingTop: 8, flexWrap: 'wrap' },
   cameraButton: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: layout.panelPadding, paddingVertical: 14, minHeight: 60, borderRadius: layout.radius, backgroundColor: softColors.gold, gap: 8, marginTop: 16 },
   cameraTitle: { fontSize: 18, lineHeight: 25, fontWeight: '700', color: blue },
   reward: { color: ink, fontSize: 16, lineHeight: 22, fontWeight: '600' },
