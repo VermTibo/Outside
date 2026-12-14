@@ -91,7 +91,8 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       {page === 'today' && <View onLayout={({ nativeEvent }) => setHeroWidth(nativeEvent.layout.width)} style={[surfaces.card, styles.hero]}>
         <View onLayout={({ nativeEvent }) => { sceneHeight.current = nativeEvent.layout.height; }} style={[styles.todayScene, { paddingTop: insets.top + 8 }]}>
           <WeatherBackdrop sun={weather?.sun} now={clock} code={weather?.current.code} daylight={weather?.current.daylight} cloudTop={homeCloudTop} />
-          <View pointerEvents="none" style={styles.todayShade} />
+          {/* Fade the shade below the measured text, leaving Sunny in full colour. */}
+          <View pointerEvents="none" style={[styles.todayShade, { height: homeCloudTop * 1.35 }]} />
           {locationControls}
           <Text accessibilityRole="header" adjustsFontSizeToFit={!largeText} minimumFontScale={0.5} numberOfLines={largeText ? undefined : 2} style={[styles.cityTitle, { fontSize: cityFontSize, lineHeight: cityFontSize * 1.2 }]}>{city.name}</Text>
           <View style={styles.todayFocalRow}>
@@ -151,7 +152,6 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       {page === 'sunny' && <>
       <View style={styles.sunnyPoster}>
         <WeatherBackdrop sun={weather?.sun} now={clock} code={weather?.current.code} daylight={weather?.current.daylight} />
-        <View pointerEvents="none" style={styles.sunnyShade} />
         <FocusSun outfit={weatherOutfit(weather?.current)} level={level} size={Math.min(240, Math.max(170, height * 0.26))} />
         <Text style={styles.sunnyHint}>Tap to say hello. Rub gently for a smile.</Text>
       </View>
@@ -200,12 +200,11 @@ const styles = StyleSheet.create({
   homeMetric: { flex: 1, flexBasis: 140, minWidth: 140, gap: 4 },
   homeMetricLabel: { minHeight: 22 },
   todayScene: { borderBottomLeftRadius: 56, overflow: 'hidden', padding: layout.gutter, paddingBottom: 24 },
-  todayShade: { ...StyleSheet.absoluteFill, backgroundColor: '#111D3BAA', backgroundImage: 'linear-gradient(180deg, #111D3B55, #111D3B00 45%, #111D3B70)' },
+  todayShade: { position: 'absolute', top: 0, left: 0, right: 0, backgroundImage: 'linear-gradient(180deg, #0B20599E, #0B2458AB 72%, #0B245800 100%)' },
   todayFocalRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
   todayCharacter: { alignItems: 'center', justifyContent: 'center', marginTop: 16 },
   todayFooterLabel: { color: ink, fontSize: 16, lineHeight: 22, flexShrink: 1 },
   sunnyPoster: { borderBottomLeftRadius: 12, borderBottomRightRadius: 12, marginHorizontal: -layout.gutter, backgroundColor: blue, overflow: 'hidden', padding: 16, alignItems: 'center', gap: 6 },
-  sunnyShade: { ...StyleSheet.absoluteFill, backgroundColor: '#111D3B26', backgroundImage: 'linear-gradient(180deg, #111D3B66 0%, #111D3B00 32%, #111D3BBF 100%)' },
   sunnyHint: { backgroundColor: '#172B49', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, color: paper, fontSize: 15, lineHeight: 21, textAlign: 'center', alignSelf: 'center', maxWidth: '100%' },
   pageHeading: { alignSelf: 'stretch', borderBottomWidth: 2, borderColor: blue, paddingBottom: 18, gap: 8 },
   pageTitle: { fontFamily: posterFont, fontSize: 44, fontWeight: '900', color: blue },
