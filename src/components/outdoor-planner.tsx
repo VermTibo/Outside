@@ -1,3 +1,4 @@
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { zonedDate, zonedRange } from '@/lib/timezones';
 import { Disclosure } from '@/components/disclosure';
 import { usePlannerPreferences } from '@/hooks/use-planner-preferences';
@@ -8,8 +9,47 @@ import { planWindows, plannerExplanation, packingAdvice, outingTiming, planningR
 import { condition, localTime, rainDescription, rainReading, timezoneLabel } from '@/lib/weather';
 import { useWeather } from './weather-provider';
 
+const choiceSymbols = {
+  Walk: { ios: 'figure.walk', android: 'directions_walk', web: 'directions_walk' },
+  Cycle: { ios: 'bicycle', android: 'directions_bike', web: 'directions_bike' },
+  Errands: { ios: 'bag', android: 'shopping_bag', web: 'shopping_bag' },
+  'Best weather': { ios: 'sun.max', android: 'sunny', web: 'sunny' },
+  Soonest: { ios: 'clock', android: 'schedule', web: 'schedule' },
+} satisfies Record<string, SymbolViewProps['name']>;
+
+function PlanChoices<T extends keyof typeof choiceSymbols | number>({ title, options, value, ready, onSelect }: {
+  title: string;
+  options: readonly T[];
+  value: T;
+  ready: boolean;
+  onSelect: (option: T) => void;
+}) {
+  const { width, fontScale } = useWindowDimensions();
+  const stacked = fontScale > 1.3 || width / fontScale < 315;
+  const iconAbove = !stacked && options.length === 3 && typeof value === 'string';
+  return <View style={styles.field}>
+    <Text style={styles.eyebrow}>{title}</Text>
+    <View style={[styles.choices, stacked && styles.stackedChoices]}>
+      {options.map(option => {
+        const selected = value === option;
+        const icon = typeof option === 'string' ? choiceSymbols[option] : null;
+        return <Pressable
+          key={option}
+          accessibilityRole="button"
+          accessibilityLabel={typeof option === 'number' ? `${option} minute outing` : option}
+          disabled={!ready}
+          accessibilityState={{ selected, disabled: !ready }}
+          onPress={() => onSelect(option)}
+          style={({ pressed }) => [styles.choice, iconAbove && styles.activity, stacked && styles.largeChoice, selected && styles.chosen, pressed && surfaces.pressed]}>
+          {icon && <SymbolView name={icon} size={iconAbove ? 25 : 20} tintColor={selected ? '#163DB5' : '#4B5668'} />}
+          <Text style={[styles.choiceText, selected && styles.chosenText]}>{typeof option === 'number' ? `${option} min` : option}</Text>
+        </Pressable>;
+      })}
+    </View>
+  </View>;
+}
+
 export function OutdoorPlanner() {
-  const { fontScale } = useWindowDimensions();
   const { activity, minutes, order, ready, message, update } = usePlannerPreferences();
   const { displayTimezone, weather, clock, loading, stale, refresh, setSelectedTime } = useWeather();
   const windows = weather && !stale ? planWindows(weather, activity, minutes, clock) : [];
@@ -48,15 +88,9 @@ export function OutdoorPlanner() {
     </View>
     {!ready && <Text style={styles.copy}>Restoring your choices…</Text>}
     {!!message && <Text accessibilityLiveRegion="polite" style={styles.copy}>{message}</Text>}
-    <View style={styles.field}><Text style={styles.eyebrow}>Activity</Text>
-    <View style={[styles.choices, fontScale > 1.3 && styles.stackedChoices]}>{(['Walk', 'Cycle', 'Errands'] as const).map((item) => <Pressable key={item} accessibilityRole="button" disabled={!ready} accessibilityState={{ selected: activity === item, disabled: !ready }} onPress={() => update({ activity: item })} style={[styles.choice, fontScale > 1.3 && styles.largeChoice, activity === item && styles.chosen]}><Text style={[styles.choiceText, activity === item && styles.chosenText]}>{item}</Text></Pressable>)}</View>
-    </View>
-    <View style={styles.field}><Text style={styles.eyebrow}>Duration</Text>
-    <View style={[styles.choices, fontScale > 1.3 && styles.stackedChoices]}>{([15, 30, 60] as const).map(value => <Pressable key={value} accessibilityRole="button" accessibilityLabel={`${value} minute outing`} disabled={!ready} accessibilityState={{ selected: minutes === value, disabled: !ready }} onPress={() => update({ minutes: value })} style={[styles.choice, fontScale > 1.3 && styles.largeChoice, minutes === value && styles.chosen]}><Text style={[styles.choiceText, minutes === value && styles.chosenText]}>{value} min</Text></Pressable>)}</View>
-    </View>
-    <View style={styles.field}><Text style={styles.eyebrow}>Sort by</Text>
-    <View style={[styles.choices, fontScale > 1.3 && styles.stackedChoices]}>{(['Best weather', 'Soonest'] as const).map(value => <Pressable key={value} accessibilityRole="button" disabled={!ready} accessibilityState={{ selected: order === value, disabled: !ready }} onPress={() => update({ order: value })} style={[styles.choice, fontScale > 1.3 && styles.largeChoice, order === value && styles.chosen]}><Text style={[styles.choiceText, order === value && styles.chosenText]}>{value}</Text></Pressable>)}</View>
-    </View>
+    <PlanChoices title="Activity" options={['Walk', 'Cycle', 'Errands'] as const} value={activity} ready={ready} onSelect={activity => update({ activity })} />
+    <PlanChoices title="Duration" options={[15, 30, 60] as const} value={minutes} ready={ready} onSelect={minutes => update({ minutes })} />
+    <PlanChoices title="Sort by" options={['Best weather', 'Soonest'] as const} value={order} ready={ready} onSelect={order => update({ order })} />
     {best && <Disclosure title="Why this time"><View style={styles.checklist}>
       <Text style={styles.summary}>{order === 'Soonest' ? 'First suitable window' : 'Best weather window'}</Text>
       <Text style={styles.copy}>{windowLabel(choice)}</Text>
@@ -78,7 +112,12 @@ const styles = StyleSheet.create({
   summary: { color: '#172B49', fontSize: 18, lineHeight: 25, fontWeight: '600' },
   field: { marginTop: 16, gap: 6 }, eyebrow: { color: '#172B49', fontSize: 16, lineHeight: 22, letterSpacing: 0.2, fontWeight: '600' },
   copy: { color: '#344256', fontSize: 16, lineHeight: 24 },
-  choices: { borderRadius: layout.radius, flexDirection: 'row', flexWrap: 'wrap', padding: 4, gap: 4, backgroundColor: softColors.surface }, choice: { flexGrow: 1, flexBasis: 72, minWidth: 0, minHeight: 48, paddingHorizontal: 8, paddingVertical: 12, borderRadius: 9, justifyContent: 'center', alignItems: 'center' }, chosen: { backgroundColor: softColors.blue }, choiceText: { color: '#4B5668', fontSize: 16, lineHeight: 24, textAlign: 'center', fontWeight: '500' }, chosenText: { color: '#163DB5', fontWeight: '700' },
+  choices: { borderRadius: layout.radius, flexDirection: 'row', padding: 4, gap: 4, backgroundColor: softColors.surface },
+  choice: { flexDirection: 'row', flexGrow: 1, flexBasis: 0, minWidth: 0, minHeight: 48, paddingHorizontal: 6, paddingVertical: 10, borderRadius: 9, justifyContent: 'center', alignItems: 'center', gap: 6 },
+  activity: { flexDirection: 'column', gap: 4 },
+  chosen: { backgroundColor: softColors.blue },
+  choiceText: { flexShrink: 1, color: '#4B5668', fontSize: 16, lineHeight: 23, textAlign: 'center', fontWeight: '500' },
+  chosenText: { color: '#163DB5', fontWeight: '700' },
   ticket: { borderRadius: layout.radius, backgroundColor: softColors.blue, paddingHorizontal: layout.panelPadding, paddingTop: 16, paddingBottom: 8, gap: 4 },
   button: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   buttonText: { color: '#163DB5', fontWeight: '700', fontSize: 16, lineHeight: 24 },
