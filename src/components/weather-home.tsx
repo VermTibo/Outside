@@ -51,7 +51,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
     if (Platform.OS === 'web') forecastHeading.current?.measure((_, y) => reveal(y));
     else reveal(forecastTop.current);
   }
-  const [homeCloudTop, setHomeCloudTop] = useState(320);
+  const [homeCloudTop, setHomeCloudTop] = useState(height);
   const [weatherBehindStatusBar, setWeatherBehindStatusBar] = useState(true);
   useFocusEffect(useCallback(() => {
     StatusBar.setStyle(isHome && weatherBehindStatusBar ? 'light' : 'dark');
@@ -60,7 +60,7 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
 
   const locationControls = <>
       {!isHome && <OutsideMasthead title={page === 'forecast' ? 'FORECAST' : page === 'plan' ? 'PLAN' : 'SUNNY'} />}
-      {page !== 'sunny' && <View style={[styles.locationRow, !isHome && styles.pageLocationRow, !isHome && largeText && styles.stackedControls]}>
+      {page !== 'sunny' && <View style={[styles.pageLocationRow, largeText && styles.stackedControls]}>
         {!isHome && <Text style={[styles.pageCity, largeText && styles.naturalField]}>{city.name}</Text>}
         <Pressable accessibilityRole="button" accessibilityLabel={showSearch ? 'Close city search' : 'Change forecast city'} disabled={!restored} accessibilityState={{ expanded: showSearch, disabled: !restored }} onPress={() => setShowSearch(!showSearch)} style={({ pressed }) => [styles.cityButton, isHome && styles.homeCityButton, pressed && surfaces.pressed, !restored && styles.disabledButton]}><Text style={[styles.cityButtonText, isHome && styles.whiteText]}>{showSearch ? 'Close search' : 'Change city'}</Text></Pressable>
       </View>}
@@ -92,15 +92,16 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
           <WeatherBackdrop sun={weather?.sun} now={clock} code={weather?.current.code} daylight={weather?.current.daylight} cloudTop={homeCloudTop} />
           <View pointerEvents="none" style={styles.todayShade} />
           {locationControls}
-          <View style={styles.weatherHeading}><Text style={styles.heroLabel}>{weather?.observed === false ? 'Forecast' : 'Current weather'}</Text><Text style={[styles.heroLabel, styles.alignRight]}>{loading ? 'Updating…' : weather ? `${weather.observed ? 'Observed' : 'Forecast'} ${time(weather.current.time)}` : 'Unavailable'}</Text></View>
           <Text accessibilityRole="header" adjustsFontSizeToFit={!largeText} minimumFontScale={0.5} numberOfLines={largeText ? undefined : 2} style={[styles.cityTitle, { fontSize: cityFontSize, lineHeight: cityFontSize * 1.2 }]}>{city.name}</Text>
           <View style={styles.todayFocalRow}>
             <Text accessibilityLabel={weather ? `${Math.round(weather.current.temperature)} degrees Celsius` : 'Temperature unavailable'} adjustsFontSizeToFit minimumFontScale={0.65} numberOfLines={1} style={styles.temperature}>{weather ? Math.round(weather.current.temperature) : '—'}°</Text>
           </View>
-          <View onLayout={({ nativeEvent }) => setHomeCloudTop(nativeEvent.layout.y + 16)} style={styles.todayCharacter}><FocusSun outfit={weatherOutfit(weather?.current)} level={level} size={homeSunnySize} /></View>
-          <View style={styles.conditions}>
-            <Text style={styles.condition}>{weather ? condition(weather.current.code) : loading ? 'Reading the sky…' : 'No reading yet'}</Text>
-            {weather?.current.feels != null && <Text style={styles.feels}>Feels like {Math.round(weather.current.feels)}°C</Text>}
+          <Text style={styles.condition}>
+            {weather ? condition(weather.current.code) : loading ? 'Reading the sky…' : 'No reading yet'}
+            {weather?.current.feels != null && <Text style={styles.feels}> · Feels like {Math.round(weather.current.feels)}°C</Text>}
+          </Text>
+          <View onLayout={({ nativeEvent }) => setHomeCloudTop(nativeEvent.layout.y + 16)} style={styles.todayCharacter}>
+            <FocusSun outfit={weatherOutfit(weather?.current)} level={level} size={homeSunnySize} />
           </View>
         </View>
         {weather && <View style={styles.heroMetrics}>
@@ -193,7 +194,7 @@ const styles = StyleSheet.create({
   todayScene: { borderBottomLeftRadius: 56, overflow: 'hidden', padding: layout.gutter, paddingBottom: 24 },
   todayShade: { ...StyleSheet.absoluteFill, backgroundColor: '#111D3BAA', backgroundImage: 'linear-gradient(180deg, #111D3B55, #111D3B00 45%, #111D3B70)' },
   todayFocalRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
-  todayCharacter: { alignItems: 'center', justifyContent: 'center', marginTop: 0 },
+  todayCharacter: { alignItems: 'center', justifyContent: 'center', marginTop: 16 },
   todayFooterLabel: { color: ink, fontSize: 16, lineHeight: 22, flexShrink: 1 },
   sunnyPoster: { borderBottomLeftRadius: 12, borderBottomRightRadius: 12, marginHorizontal: -layout.gutter, backgroundColor: blue, overflow: 'hidden', padding: layout.gutter, paddingBottom: 32, gap: 16 },
   sunnyShade: { ...StyleSheet.absoluteFill, backgroundColor: '#111D3B26', backgroundImage: 'linear-gradient(180deg, #111D3B66 0%, #111D3B00 32%, #111D3BBF 100%)' },
@@ -207,8 +208,7 @@ const styles = StyleSheet.create({
   locationStatus: { borderRadius: 10, marginBottom: 20, gap: 4, paddingVertical: 10, paddingHorizontal: 12, borderLeftWidth: 3, borderColor: acid, backgroundColor: '#EEE3C8' },
   statusCopy: { color: ink, fontSize: 16, lineHeight: 22 },
   alignRight: { textAlign: 'right', marginLeft: 'auto' },
-  weatherHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 6 },
-  cityTitle: { fontSize: 44, lineHeight: 52, fontWeight: '900', textTransform: 'uppercase', color: paper, textAlign: 'left', letterSpacing: -1, paddingTop: 16, flexShrink: 1 },
+  cityTitle: { fontSize: 44, lineHeight: 52, fontWeight: '900', textTransform: 'uppercase', color: paper, textAlign: 'left', letterSpacing: -1, paddingTop: 8, flexShrink: 1 },
   sunsetColumn: { alignItems: 'flex-end' },
   dayIllustration: { height: 100, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden', marginBottom: 10 },
   dayArc: { position: 'absolute', top: 10, width: 180, height: 180, borderRadius: 90, borderWidth: 1, borderColor: '#A88635' },
@@ -222,13 +222,17 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: paper }, page: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: layout.gutter, paddingTop: 8, paddingBottom: 32 },
   masthead: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 2, borderColor: ink, paddingTop: 9 }, label: { fontSize: 16, lineHeight: 22, letterSpacing: 0.2, color: ink, fontWeight: '500' },
   wordmark: { fontFamily: posterFont, fontSize: 88, lineHeight: 100, fontWeight: '900', letterSpacing: -1, color: blue, width: '100%', textAlign: 'center' },
-  locationRow: { alignItems: 'flex-end', marginBottom: 8, gap: 8 }, location: { fontSize: 16, fontWeight: '600', color: ink, flexShrink: 1 },
+  location: { fontSize: 16, fontWeight: '600', color: ink, flexShrink: 1 },
   cityButton: { minHeight: 48, paddingVertical: 11, paddingHorizontal: 16, borderRadius: 10, borderWidth: 1, borderColor: blue, backgroundColor: softColors.surface, alignItems: 'center', justifyContent: 'center' },
   homeCityButton: { borderColor: '#F4EBD380', backgroundColor: '#172B49' },
   cityButtonText: { color: blue, fontSize: 16, lineHeight: 24, fontWeight: '600' }, disabledButton: { opacity: 0.5 },
   textButton: { minHeight: 44, justifyContent: 'center' }, link: { color: blue, fontSize: 16, lineHeight: 22 }, copy: { fontSize: 16, lineHeight: 24, color: '#4B5668' }, whiteText: { color: paper },
   searchPanel: { borderRadius: layout.radius, gap: 16, padding: layout.panelPadding, marginBottom: 24, backgroundColor: softColors.surface }, sectionTitle: { fontFamily: posterFont, fontSize: 25, letterSpacing: -0.7, color: ink, ...posterTitle }, searchRow: { borderRadius: 10, overflow: 'hidden', flexDirection: 'row', borderWidth: 1, borderColor: softColors.border }, input: { flex: 1, padding: 13, fontSize: 16, color: ink, minWidth: 0 }, searchSubmit: { minHeight: 48, paddingVertical: 12, borderRadius: 0, backgroundColor: blue, minWidth: 64, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 12 }, result: { paddingVertical: 12, borderBottomWidth: 1, borderColor: '#CCD0C2', gap: 4 },
-  hero: { marginHorizontal: -layout.gutter, backgroundColor: paper, overflow: 'hidden', borderWidth: 0, borderRadius: 0 }, row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }, heroLabel: { fontSize: 16, lineHeight: 22, color: paper, flexShrink: 1 }, headline: { fontSize: 47, lineHeight: 47, letterSpacing: -2.4, fontWeight: '600', color: ink, marginTop: 26 }, heroBottom: { marginTop: 24, marginBottom: 20 }, conditions: { alignItems: 'flex-end', gap: 6, paddingTop: 8 }, temperature: { flex: 1, minWidth: 0, textAlign: 'left', fontFamily: posterFont, fontSize: 104, lineHeight: 120, letterSpacing: -3, color: paper, fontWeight: '900', includeFontPadding: false }, condition: { lineHeight: 30, fontSize: 24, fontWeight: '600', color: paper, textAlign: 'right' }, feels: { lineHeight: 26, fontSize: 18, color: '#F7E7BA', textAlign: 'right' }, character: { alignItems: 'center' }, heroFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14, paddingHorizontal: 20, paddingVertical: 6, flexWrap: 'wrap' },
+  hero: { marginHorizontal: -layout.gutter, backgroundColor: paper, overflow: 'hidden', borderWidth: 0, borderRadius: 0 }, row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }, heroLabel: { fontSize: 16, lineHeight: 22, color: paper, flexShrink: 1 },
+  temperature: { flex: 1, minWidth: 0, textAlign: 'left', fontFamily: posterFont, fontSize: 104, lineHeight: 120, letterSpacing: -3, color: paper, fontWeight: '900', includeFontPadding: false },
+  condition: { lineHeight: 28, fontSize: 20, fontWeight: '600', color: paper, textAlign: 'left', marginTop: 4 },
+  feels: { fontSize: 18, fontWeight: '400', color: '#F7E7BA' },
+  heroFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14, paddingHorizontal: 20, paddingVertical: 6, flexWrap: 'wrap' },
   cameraButton: { borderRadius: layout.radius, padding: layout.panelPadding, backgroundColor: '#F4D9B8', gap: 8, borderWidth: 0 }, cameraTitle: { ...posterTitle, fontSize: 26, lineHeight: 34, color: ink },
   error: { borderRadius: 10, borderWidth: 1, borderColor: '#AD451E', padding: 14, marginTop: 14 }, errorText: { color: '#8C3719', fontSize: 16, lineHeight: 22 },
   sectionHead: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 32, marginBottom: 16 },
