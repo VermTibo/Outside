@@ -1,4 +1,5 @@
 import { FavouriteCities } from '@/components/favourite-cities';
+import { ForecastTimeline } from '@/components/forecast-timeline';
 import { WeekForecast } from '@/components/week-forecast';
 import { forecastExplanation } from '@/lib/forecast-explanation';
 import { TimeZoneSelector } from '@/components/time-zone-selector';
@@ -27,18 +28,14 @@ import { EveningReflection } from '@/components/evening-reflection';
 import { SkyQuiz } from '@/components/sky-quiz';
 import { XP_REWARDS } from '@/lib/progression';
 import { zonedDate } from '@/lib/timezones';
-import { amountLabel, probabilityLabel, condition, forecastWindow, rainDescription, rainReading, timezoneLabel } from '@/lib/weather';
+import { condition, rainReading, timezoneLabel } from '@/lib/weather';
 
 const ink = '#172B49', paper = '#F4EBD3', blue = '#163DB5', acid = '#F6C749';
-const forecastGap = 10;
 
 export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 'plan' | 'sunny' }) {
-  const { displayTimezone, restored, heroWidth, setHeroWidth, showSources, setShowSources, automaticLocation, city, weather, loading, error, query, results, searching, searchMessage, showSearch, setShowSearch, selectedTime, setSelectedTime, clock, updateQuery, deviceLocation, useCurrentLocation, refresh, chooseCity, search, hours, selected, time, stale, level, nextForecast, today, completedActivities, daylightProgress, daylightCaption, amountChart, period, photoDay } = useWeather();
-  const { height, width, fontScale } = useWindowDimensions();
+  const { displayTimezone, restored, heroWidth, setHeroWidth, showSources, setShowSources, automaticLocation, city, weather, loading, error, query, results, searching, searchMessage, showSearch, setShowSearch, clock, updateQuery, deviceLocation, useCurrentLocation, refresh, chooseCity, search, selected, time, stale, level, nextForecast, today, completedActivities, daylightProgress, daylightCaption, amountChart, period, photoDay } = useWeather();
+  const { height, fontScale } = useWindowDimensions();
   const largeText = fontScale > 1.3;
-  const startDate = selected && zonedDate(selected.periodStart ?? selected.time, displayTimezone);
-  const endDate = selected && zonedDate(selected.periodEnd ?? selected.time, displayTimezone);
-  const forecastCardWidth = Math.min(Math.max(144, 144 * fontScale), Math.max(144, width - layout.gutter * 2));
   const homeSunnySize = Math.max(200, Math.min(290, heroWidth - 80, height * 0.33));
   const longestCityWord = Math.max(1, ...city.name.trim().split(/\s+/).map(word => word.length));
   const cityFontSize = Math.max(24, Math.min(44, (heroWidth - layout.gutter * 2) / (longestCityWord * 0.76)));
@@ -48,33 +45,11 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
   const pageScroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const forecastHeading = useRef<ComponentRef<typeof View>>(null);
   const forecastTop = useRef(0);
-  const hourStrip = useRef<ComponentRef<typeof ScrollView>>(null);
-  const stripViewport = useRef({ x: 0, width: 0 });
-  const cardStride = forecastCardWidth + forecastGap;
-
-  function selectHour(index: number) {
-    setSelectedTime(hours[index].time);
-    const { x, width } = stripViewport.current;
-    if (!width) return;
-
-    // Reveal a card tapped at either edge without moving cards already in view.
-    const left = layout.gutter + index * cardStride;
-    const right = left + forecastCardWidth;
-    if (left < x) {
-      hourStrip.current?.scrollTo({ x: left - layout.gutter, animated: false });
-    } else if (right > x + width) {
-      hourStrip.current?.scrollTo({ x: right + layout.gutter - width, animated: false });
-    }
-  }
-
-  function showForecast(time: number) {
-    setSelectedTime(time);
+  function revealTimeline() {
     const reveal = (y: number) => pageScroll.current?.scrollTo({ y: Math.max(0, y - 16), animated: false });
-    // Web layout events only track size, so remeasure after the summary changes height.
+    // Web layout events only track size, so remeasure in case search or time zone settings changed height.
     if (Platform.OS === 'web') forecastHeading.current?.measure((_, y) => reveal(y));
     else reveal(forecastTop.current);
-    const index = hours.findIndex(hour => hour.time === time);
-    if (index >= 0) hourStrip.current?.scrollTo({ x: index * cardStride, animated: false });
   }
   const [homeCloudTop, setHomeCloudTop] = useState(320);
   const [weatherBehindStatusBar, setWeatherBehindStatusBar] = useState(true);
@@ -140,43 +115,9 @@ export function WeatherHome({ page = 'today' }: { page?: 'today' | 'forecast' | 
       {page !== 'sunny' && !!error && <View accessibilityLiveRegion="polite" style={styles.error}><Text style={styles.errorText}>{error}{weather ? ' Showing the last fetched report.' : ''}</Text><Pressable accessibilityRole="button" onPress={refresh} style={styles.textButton}><Text style={styles.link}>Retry weather</Text></Pressable></View>}
       {page !== 'sunny' && stale && <Pressable accessibilityRole="button" onPress={refresh} style={styles.textButton}><Text style={styles.copy}>This weather report may be outdated. Tap to refresh.</Text></Pressable>}
       {page === 'forecast' && <>
-      <OutdoorSummary onShowForecast={showForecast} />
-      <View ref={forecastHeading} onLayout={({ nativeEvent }) => { forecastTop.current = nativeEvent.layout.y; }} style={styles.sectionHead}><Text style={styles.label}>RAIN & FORECAST</Text><Text style={[styles.label, styles.alignRight]}>NEXT 12 HOURS</Text></View>
-      <View style={[surfaces.card, styles.window]}>
-        <Text style={styles.label}>{selectedTime !== null && selected?.time === selectedTime ? 'SELECTED FORECAST PERIOD' : 'NEXT FORECAST PERIOD'}</Text>
-        {selected && <Text style={styles.copy}>{startDate === endDate ? startDate : `${startDate} – ${endDate}`}</Text>}
-        <Text style={styles.windowTime}>{selected ? forecastWindow(selected, displayTimezone) : loading ? 'Loading forecast…' : 'No forecast yet'}</Text>
-        {selected && <Text style={styles.windowCopy}>{condition(selected.code)} · {Math.round(selected.temperature)}°C{'\n'}Wind {Math.round(selected.wind)} km/h · {selected.daylight ? 'Daylight' : 'After dark'}</Text>}
-        {selected && weather && <View style={styles.rainDetails}>
-          <View style={[styles.metricColumn, largeText && styles.fullWidthMetric]}><Text style={[styles.label, styles.metricLabel]}>{selected.rain !== null ? 'PRECIPITATION CHANCE' : 'PRECIPITATION'}</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.rainValue}>{rainReading(selected)}</Text></View>
-          {selected.rain !== null && selected.rainAmount !== null && <View style={[styles.metricColumn, largeText && styles.fullWidthMetric]}><Text style={[styles.label, styles.metricLabel]}>{weather.source === 'OpenWeatherMap' ? 'RAIN AMOUNT' : 'PRECIPITATION AMOUNT'}</Text><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={styles.rainValue}>{amountLabel(selected.rainAmount)}</Text></View>}
-        </View>}
+      <View ref={forecastHeading} onLayout={({ nativeEvent }) => { forecastTop.current = nativeEvent.layout.y; }}>
+        <ForecastTimeline onReveal={revealTimeline} />
       </View>
-      {!!hours.length && <>
-        <ScrollView
-          ref={hourStrip}
-          horizontal
-          style={styles.hourStrip}
-          contentContainerStyle={styles.hours}
-          onLayout={({ nativeEvent }) => { stripViewport.current.width = nativeEvent.layout.width; }}
-          onScroll={({ nativeEvent }) => { stripViewport.current.x = nativeEvent.contentOffset.x; }}
-          scrollEventThrottle={32}
-          showsHorizontalScrollIndicator={false}
-        >
-          {hours.map((hour, index) => {
-            const active = selected?.time === hour.time;
-            const chartValue = amountChart ? hour.rainAmount : hour.rain;
-            const chartText = chartValue === null ? '—' : amountChart ? amountLabel(chartValue) : probabilityLabel(chartValue);
-            return <Pressable key={hour.time} accessibilityRole="button" accessibilityLabel={`${period(hour)}, ${rainDescription(hour)}, ${Math.round(hour.temperature)} degrees Celsius, ${condition(hour.code)}, wind ${Math.round(hour.wind)} kilometres per hour, ${hour.daylight ? 'daylight' : 'after dark'}`} accessibilityState={{ selected: active }} onPress={() => selectHour(index)} style={({ pressed }) => [surfaces.button, styles.hour, { width: forecastCardWidth }, active && styles.activeHour, pressed && surfaces.pressed]}>
-              <Text style={[styles.hourTime, active && styles.whiteText]}>{period(hour)}</Text>
-              <View style={styles.barTrack}><View style={{ width: 24, height: Math.max(0, Math.min(100, (chartValue ?? 0) * (amountChart ? 20 : 1))) * 0.48, backgroundColor: active ? acid : blue }} /></View>
-              <Text style={[styles.rain, active && styles.whiteText]}>{chartText}</Text><Text style={[styles.copy, active && styles.whiteText]}>{Math.round(hour.temperature)}°</Text>
-            </Pressable>;
-          })}
-        </ScrollView>
-        {selectedTime !== null && <Pressable accessibilityRole="button" onPress={() => { setSelectedTime(null); hourStrip.current?.scrollTo({ x: 0, animated: false }); }} style={styles.textButton}><Text style={styles.link}>Next forecast</Text></Pressable>}
-      </>}
-      <Text style={styles.copy}>Select a period for details.</Text>
       {restored && <WeekForecast key={[city.latitude, city.longitude, weather?.fetchedAt, weather && zonedDate(clock / 1000, weather.timezone)].join('/')} latitude={city.latitude} longitude={city.longitude} />}
       {selected && <Disclosure title="What these numbers mean">{forecastExplanation(selected).slice(1).map(text => <Text key={text} style={styles.copy}>{text}</Text>)}</Disclosure>}
       <Disclosure title="Understanding the forecast"><Text style={styles.legend}>{weather?.source === 'MET Norway' ? 'PRECIPITATION · MM PER PERIOD · BARS CAPPED AT 5 MM' : 'BAR HEIGHT = PRECIPITATION CHANCE'}</Text>
@@ -269,8 +210,6 @@ const styles = StyleSheet.create({
   weatherHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 6 },
   cityTitle: { fontSize: 44, lineHeight: 52, fontWeight: '900', textTransform: 'uppercase', color: paper, textAlign: 'left', letterSpacing: -1, paddingTop: 16, flexShrink: 1 },
   sunsetColumn: { alignItems: 'flex-end' },
-  metricLabel: { minHeight: 44, lineHeight: 22 },
-  metricColumn: { flex: 1, flexBasis: 130, minWidth: 130, gap: 4 },
   dayIllustration: { height: 100, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden', marginBottom: 10 },
   dayArc: { position: 'absolute', top: 10, width: 180, height: 180, borderRadius: 90, borderWidth: 1, borderColor: '#A88635' },
   daySun: { width: 78, height: 78, borderRadius: 39, backgroundColor: '#F6C749', backgroundImage: 'linear-gradient(135deg, #FFF2B1, #D7982F)', marginBottom: -16 },
@@ -279,7 +218,7 @@ const styles = StyleSheet.create({
   refreshButton: { marginLeft: 'auto', minHeight: 44, minWidth: 64, alignItems: 'flex-end', justifyContent: 'center' },
   dayTrack: { borderRadius: 6, height: 10, backgroundColor: '#E9E3D4', overflow: 'hidden' },
   dayFill: { height: '100%', backgroundColor: '#836326' },
-  heroMetrics: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: layout.gap, marginHorizontal: layout.gutter, marginTop: 24, marginBottom: 12, padding: layout.panelPadding, borderRadius: layout.radius, backgroundColor: softColors.surface }, metricValue: { color: blue, fontSize: 26, lineHeight: 34, fontWeight: '600', fontVariant: ['tabular-nums'], marginTop: 4 }, rainDetails: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 8 }, rainValue: { color: blue, fontSize: 32, lineHeight: 40, fontWeight: '600', fontVariant: ['tabular-nums'], marginTop: 4 }, breakSpacing: { marginTop: 28 },
+  heroMetrics: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: layout.gap, marginHorizontal: layout.gutter, marginTop: 24, marginBottom: 12, padding: layout.panelPadding, borderRadius: layout.radius, backgroundColor: softColors.surface }, metricValue: { color: blue, fontSize: 26, lineHeight: 34, fontWeight: '600', fontVariant: ['tabular-nums'], marginTop: 4 }, rainDetails: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 8 }, breakSpacing: { marginTop: 28 },
   safe: { flex: 1, backgroundColor: paper }, page: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: layout.gutter, paddingTop: 8, paddingBottom: 32 },
   masthead: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 2, borderColor: ink, paddingTop: 9 }, label: { fontSize: 16, lineHeight: 22, letterSpacing: 0.2, color: ink, fontWeight: '500' },
   wordmark: { fontFamily: posterFont, fontSize: 88, lineHeight: 100, fontWeight: '900', letterSpacing: -1, color: blue, width: '100%', textAlign: 'center' },
@@ -292,11 +231,8 @@ const styles = StyleSheet.create({
   hero: { marginHorizontal: -layout.gutter, backgroundColor: paper, overflow: 'hidden', borderWidth: 0, borderRadius: 0 }, row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }, heroLabel: { fontSize: 16, lineHeight: 22, color: paper, flexShrink: 1 }, headline: { fontSize: 47, lineHeight: 47, letterSpacing: -2.4, fontWeight: '600', color: ink, marginTop: 26 }, heroBottom: { marginTop: 24, marginBottom: 20 }, conditions: { alignItems: 'flex-end', gap: 6, paddingTop: 8 }, temperature: { flex: 1, minWidth: 0, textAlign: 'left', fontFamily: posterFont, fontSize: 104, lineHeight: 120, letterSpacing: -3, color: paper, fontWeight: '900', includeFontPadding: false }, condition: { lineHeight: 30, fontSize: 24, fontWeight: '600', color: paper, textAlign: 'right' }, feels: { lineHeight: 26, fontSize: 18, color: '#F7E7BA', textAlign: 'right' }, character: { alignItems: 'center' }, heroFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14, paddingHorizontal: 20, paddingVertical: 6, flexWrap: 'wrap' },
   cameraButton: { borderRadius: layout.radius, padding: layout.panelPadding, backgroundColor: '#F4D9B8', gap: 8, borderWidth: 0 }, cameraTitle: { ...posterTitle, fontSize: 26, lineHeight: 34, color: ink },
   error: { borderRadius: 10, borderWidth: 1, borderColor: '#AD451E', padding: 14, marginTop: 14 }, errorText: { color: '#8C3719', fontSize: 16, lineHeight: 22 },
-  sectionHead: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 32, marginBottom: 16 }, window: { padding: layout.panelPadding, backgroundColor: softColors.blue, gap: 12, borderWidth: 0 }, windowTime: { fontFamily: posterFont, fontSize: 34, lineHeight: 42, letterSpacing: -0.5, color: ink }, windowCopy: { color: ink, fontSize: 16, lineHeight: 24 },
-  // Let cards scroll through the page margins. Only the ends of the row need padding.
-  hourStrip: { marginHorizontal: -layout.gutter },
-  hours: { paddingHorizontal: layout.gutter, paddingTop: 20, paddingBottom: 10, gap: forecastGap },
-  hour: { borderRadius: layout.radius, width: 144, paddingHorizontal: 16, paddingVertical: 20, backgroundColor: softColors.surface, borderWidth: 0, gap: 8, alignItems: 'center' }, activeHour: { backgroundColor: blue, borderColor: blue }, hourTime: { flexGrow: 1, minHeight: 44, lineHeight: 22, fontSize: 16, color: ink, textAlign: 'center' }, barTrack: { height: 55, width: 32, alignItems: 'center', justifyContent: 'flex-end', marginTop: 8, marginBottom: 8, borderBottomWidth: 1, borderColor: '#B4B9AA' }, rain: { fontSize: 16, fontWeight: '600', color: blue }, legend: { fontSize: 16, lineHeight: 22, color: '#686C61', marginTop: 12 }, method: { color: '#686C61', fontSize: 16, lineHeight: 22, marginTop: 16, marginBottom: 25 },
+  sectionHead: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 32, marginBottom: 16 },
+  legend: { fontSize: 16, lineHeight: 22, color: '#686C61', marginTop: 12 }, method: { color: '#686C61', fontSize: 16, lineHeight: 22, marginTop: 16, marginBottom: 25 },
   daylightCard: { borderRadius: layout.radius, padding: 0, paddingTop: 8, backgroundColor: 'transparent', borderWidth: 0, marginBottom: 8, gap: 16 }, sunTime: { fontFamily: posterFont, fontSize: 36, lineHeight: 44, color: blue, letterSpacing: -1, fontVariant: ['tabular-nums'], marginTop: 8 },
   footer: { marginTop: 24, borderTopWidth: 1, borderColor: softColors.border, paddingTop: 12 }, footerBrand: { color: blue, fontSize: 27, fontWeight: '900', letterSpacing: -1.5, marginBottom: 10 },
 });
