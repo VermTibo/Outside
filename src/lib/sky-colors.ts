@@ -10,7 +10,7 @@ function mix(from: string[], to: string[], amount: number) {
 
 // Epoch times follow the selected city's actual sun, independent of the display zone.
 export function skyColors(day: string[], daylight: boolean, sun?: Weather['sun'], now = Date.now()) {
-  const night = ['#111D3B', '#435878'];
+  const night = ['#111D3B', '#455CB9'];
   const fallback = daylight ? day : night;
   if (!sun?.sunrise || !sun.sunset || sun.sunset <= sun.sunrise) return fallback;
   const time = now / 1000;
@@ -19,6 +19,6 @@ export function skyColors(day: string[], daylight: boolean, sun?: Weather['sun']
   if (distance < -3600) return night;
   const span = Math.min(3600, (sun.sunset - sun.sunrise) / 2);
   if (distance >= span) return day;
-  const glow = dawn ? ['#6B80AD', '#FFD6A1'] : ['#594C86', '#FF9370'];
+  const glow = dawn ? ['#6B80AD', '#FFC481'] : ['#594C86', '#FF806B'];
   return distance < 0 ? mix(night, glow, 1 + distance / 3600) : mix(glow, day, distance / span);
 }
