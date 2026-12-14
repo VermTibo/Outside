@@ -35,7 +35,7 @@ export function WeekForecast({ latitude, longitude }: { latitude: number; longit
     {!days ? <Text style={styles.note}>Loading this week…</Text> : !days.length ?
       <Pressable accessibilityRole="button" onPress={() => { setDays(null); setRetry(value => value + 1); }} style={styles.action}><Text style={styles.title}>Week unavailable · Retry</Text></Pressable> :
       <>
-        <Text style={styles.note}>Peak precipitation chance by local date</Text>
+        <Text style={styles.note}>Daily peak chance · Open-Meteo</Text>
         {!compact && <View style={styles.header}>
           <View style={styles.date}><Text style={styles.column}>Day</Text></View>
           <View style={styles.values}>
@@ -64,7 +64,7 @@ export function WeekForecast({ latitude, longitude }: { latitude: number; longit
 const styles = StyleSheet.create({
   section: { paddingHorizontal: layout.panelPadding, paddingTop: 18, paddingBottom: 6, marginTop: 16, backgroundColor: softColors.surface, borderRadius: layout.radius },
   title: { color: '#163DB5', fontSize: 18, fontWeight: '600' },
-  note: { marginVertical: 10, color: '#536074', fontSize: 14, lineHeight: 20 },
+  note: { marginTop: 4, marginBottom: 8, color: '#536074', fontSize: 14, lineHeight: 20 },
   header: { flexDirection: 'row', gap: 8, paddingVertical: 8 },
   column: { color: '#536074', fontSize: 14, fontWeight: '500', flex: 1.3 },
   chance: { flex: 1.3 },
