@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
-/** Stay still until the preference is known; a live change wins over a late initial read. */
+/** Keep existing animations still until the device preference is known. */
 export function useReducedMotion() {
-  const [reduced, setReduced] = useState(true);
+  return useReduceMotionPreference() ?? true;
+}
+
+/** Startup needs to distinguish an unresolved preference from an explicit opt-out. */
+export function useReduceMotionPreference() {
+  const [reduced, setReduced] = useState<boolean | null>(null);
   useEffect(() => {
     let active = true;
     let changed = false;
@@ -13,7 +18,9 @@ export function useReducedMotion() {
     });
     void AccessibilityInfo.isReduceMotionEnabled().then(value => {
       if (active && !changed) setReduced(value);
-    }).catch(() => {});
+    }).catch(() => {
+      if (active && !changed) setReduced(true);
+    });
     return () => { active = false; subscription.remove(); };
   }, []);
   return reduced;
