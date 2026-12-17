@@ -1,21 +1,28 @@
-import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { useReduceMotionPreference } from '@/hooks/use-reduced-motion';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-export function LoadingScreen() {
+export function LoadingScreen({ onIntroEnd }: { onIntroEnd?: () => void }) {
   const [rise] = useState(() => new Animated.Value(0));
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReduceMotionPreference();
   useEffect(() => {
-    rise.setValue(0);
-    if (reducedMotion) return;
-    const animation = Animated.loop(Animated.sequence([
+    if (reducedMotion === null) return;
+    if (reducedMotion) {
+      onIntroEnd?.();
+      return;
+    }
+    const cycle = Animated.sequence([
       Animated.timing(rise, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web', isInteraction: false }),
       Animated.timing(rise, { toValue: 0, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web', isInteraction: false }),
-    ]));
-    animation.start();
+    ]);
+    // Play once on launch, then loop only while saved data is still loading.
+    const animation = onIntroEnd ? cycle : Animated.loop(cycle);
+    animation.start(({ finished }) => {
+      if (finished) onIntroEnd?.();
+    });
     return () => { animation.stop(); rise.setValue(0); };
-  }, [rise, reducedMotion]);
+  }, [rise, reducedMotion, onIntroEnd]);
 
   return <SafeAreaView style={styles.safe} accessibilityViewIsModal>
     <ScrollView contentContainerStyle={styles.poster}>
